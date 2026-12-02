@@ -18,6 +18,7 @@ public class WebMain {
     private final InventarioManager inventario = new InventarioManager();
     private final ReservaManager reservas = new ReservaManager(clientes, inventario);
     private final VentaManager ventas = new VentaManager(reservas);
+    private final Map<String, Integer> consecutivos = new HashMap<>();
 
     public static void main(String[] args) throws IOException {
         int puerto = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
@@ -88,6 +89,20 @@ public class WebMain {
     private String operar(Map<String,String> d) {
         String modulo = d.get("modulo"), accion = d.get("accion");
         if (!Set.of("tours","paquetes","clientes","reservas","ventas").contains(modulo) || !Set.of("crear","editar","eliminar").contains(accion)) throw new IllegalArgumentException("Operación desconocida");
+        // El código se asigna en Java, solo al crear un registro.
+        boolean crear = accion.equals("crear");
+        int numero = consecutivos.getOrDefault(modulo, 1);
+        int cantidadAnterior = cantidadRegistros(modulo);
+        if (crear) {
+            String prefijo = switch (modulo) {
+                case "tours" -> "T";
+                case "paquetes" -> "P";
+                case "clientes" -> "C";
+                case "reservas" -> "R";
+                default -> "V";
+            };
+            d.put("codigo", prefijo + String.format(Locale.ROOT, "%03d", numero));
+        }
         String[] campos;
         if (accion.equals("eliminar")) campos = new String[]{"codigo"};
         else campos = switch(modulo) {
@@ -121,7 +136,22 @@ public class WebMain {
                 case "ventas" -> { if (accion.equals("crear")) ventas.registrarVenta(scanner); else if (accion.equals("editar")) ventas.editarVenta(scanner); else ventas.eliminarVenta(scanner); }
             }
         } finally { System.setOut(original); }
-        return captura.toString(StandardCharsets.UTF_8).trim();
+        String mensaje = captura.toString(StandardCharsets.UTF_8).trim();
+        if (crear && cantidadRegistros(modulo) > cantidadAnterior) {
+            consecutivos.put(modulo, numero + 1);
+            mensaje += "\nCódigo asignado: " + d.get("codigo");
+        }
+        return mensaje;
+    }
+
+    private int cantidadRegistros(String modulo) {
+        return switch (modulo) {
+            case "tours" -> inventario.getTours().size();
+            case "paquetes" -> inventario.getPaquetes().size();
+            case "clientes" -> clientes.getClientes().size();
+            case "reservas" -> reservas.getReservas().size();
+            default -> ventas.getVentas().size();
+        };
     }
 
     private static String json(Object o) {
