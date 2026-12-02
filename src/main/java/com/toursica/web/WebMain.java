@@ -71,9 +71,69 @@ public class WebMain {
         }
         if (sesiones.size() >= 100) sesiones.remove(sesiones.keySet().iterator().next());
         String id = UUID.randomUUID().toString();
-        WebMain app = new WebMain(); sesiones.put(id, app);
+        WebMain app = new WebMain();
+        app.cargarDatosEjemplo();
+        sesiones.put(id, app);
         x.getResponseHeaders().add("Set-Cookie", "tours="+id+"; Path=/; HttpOnly; SameSite=Strict" + ("https".equals(x.getRequestHeaders().getFirst("X-Forwarded-Proto"))?"; Secure":""));
         return app;
+    }
+
+    // Catálogo y registros ficticios iniciales para cada sesión de demostración.
+    private void cargarDatosEjemplo() {
+        java.time.LocalDate hoy = java.time.LocalDate.now(java.time.ZoneId.of("America/Lima"));
+        ejemplo("tours", "nombre", "Atardecer en Huacachina", "destino", "Oasis de Huacachina, Ica", "precio", "95", "fecha", hoy.plusDays(3).toString(), "cupos", "18");
+        ejemplo("tours", "nombre", "Ruta del Pisco y las Bodegas", "destino", "Valle de Ica", "precio", "85", "fecha", hoy.plusDays(4).toString(), "cupos", "16");
+        ejemplo("tours", "nombre", "Islas Ballestas", "destino", "Paracas, Pisco", "precio", "110", "fecha", hoy.plusDays(5).toString(), "cupos", "20");
+        ejemplo("tours", "nombre", "Reserva Nacional de Paracas", "destino", "Paracas, Pisco", "precio", "120", "fecha", hoy.plusDays(6).toString(), "cupos", "14");
+        ejemplo("tours", "nombre", "Sobrevuelo de las Líneas de Nazca", "destino", "Nazca, Ica", "precio", "420", "fecha", hoy.plusDays(8).toString(), "cupos", "10");
+        ejemplo("tours", "nombre", "Cañón de los Perdidos", "destino", "Ocucaje, Ica", "precio", "160", "fecha", hoy.plusDays(10).toString(), "cupos", "12");
+        ejemplo("paquetes", "nombre", "Ica Esencial · Full Day", "descripcion", "Bodegas tradicionales, oasis y circuito de dunas.", "precio", "220", "fecha", hoy.plusDays(7).toString(), "servicios", "Transporte, guía y recorrido turístico", "cupos", "20");
+        ejemplo("paquetes", "nombre", "Paracas y Huacachina · Full Day", "descripcion", "Circuito costero y aventura en el desierto.", "precio", "290", "fecha", hoy.plusDays(9).toString(), "servicios", "Transporte, paseo marítimo y guía", "cupos", "18");
+        ejemplo("paquetes", "nombre", "Escapada al Sur · 2 días", "descripcion", "Experiencia cultural en Ica y Paracas.", "precio", "540", "fecha", hoy.plusDays(12).toString(), "servicios", "Alojamiento, transporte, desayuno y guía", "cupos", "12");
+        ejemplo("paquetes", "nombre", "Nazca Cultural · Full Day", "descripcion", "Visita a los principales atractivos arqueológicos de Nazca.", "precio", "360", "fecha", hoy.plusDays(14).toString(), "servicios", "Transporte, guía y entradas programadas", "cupos", "14");
+        ejemplo("clientes", "nombre", "Valeria Fernanda Rivas Montes", "documento", "DEMO-0001", "nacionalidad", "Peruana", "telefono", "000000001", "correo", "valeria.rivas@example.com");
+        ejemplo("clientes", "nombre", "Sebastián Andrés Salazar Paredes", "documento", "DEMO-0002", "nacionalidad", "Peruana", "telefono", "000000002", "correo", "sebastian.salazar@example.com");
+        ejemplo("clientes", "nombre", "Camila Alejandra Torres Mendoza", "documento", "DEMO-0003", "nacionalidad", "Peruana", "telefono", "000000003", "correo", "camila.torres@example.com");
+        ejemplo("clientes", "nombre", "Diego Alonso Vargas León", "documento", "DEMO-0004", "nacionalidad", "Peruana", "telefono", "000000004", "correo", "diego.vargas@example.com");
+        ejemplo("clientes", "nombre", "Lucía Isabel Herrera Vidal", "documento", "DEMO-0005", "nacionalidad", "Española", "telefono", "000000005", "correo", "lucia.herrera@example.com");
+        ejemplo("clientes", "nombre", "Mateo Nicolás Silva Rojas", "documento", "DEMO-0006", "nacionalidad", "Chilena", "telefono", "000000006", "correo", "mateo.silva@example.com");
+        ejemplo("clientes", "nombre", "Sofía Carolina Méndez Arias", "documento", "DEMO-0007", "nacionalidad", "Colombiana", "telefono", "000000007", "correo", "sofia.mendez@example.com");
+        ejemplo("clientes", "nombre", "Martín Alejandro Acosta Ruiz", "documento", "DEMO-0008", "nacionalidad", "Argentina", "telefono", "000000008", "correo", "martin.acosta@example.com");
+        ejemplo("clientes", "nombre", "Andrea Paola Castro Navarro", "documento", "DEMO-0009", "nacionalidad", "Peruana", "telefono", "000000009", "correo", "andrea.castro@example.com");
+        ejemplo("clientes", "nombre", "Gabriel Esteban Núñez Soto", "documento", "DEMO-0010", "nacionalidad", "Peruana", "telefono", "000000010", "correo", "gabriel.nunez@example.com");
+        ejemplo("clientes", "nombre", "Elena María Duarte Campos", "documento", "DEMO-0011", "nacionalidad", "Mexicana", "telefono", "000000011", "correo", "elena.duarte@example.com");
+        ejemplo("clientes", "nombre", "Daniel Ricardo Flores Vega", "documento", "DEMO-0012", "nacionalidad", "Peruana", "telefono", "000000012", "correo", "daniel.flores@example.com");
+        ejemplo("reservas", "cliente", "C001", "tipo", "Tour", "servicio", "T001", "cantidad", "4");
+        ejemplo("reservas", "cliente", "C002", "tipo", "Paquete", "servicio", "P001", "cantidad", "3");
+        ejemplo("reservas", "cliente", "C003", "tipo", "Tour", "servicio", "T003", "cantidad", "2");
+        ejemplo("reservas", "cliente", "C004", "tipo", "Tour", "servicio", "T002", "cantidad", "5");
+        ejemplo("reservas", "cliente", "C005", "tipo", "Paquete", "servicio", "P002", "cantidad", "2");
+        ejemplo("reservas", "cliente", "C006", "tipo", "Tour", "servicio", "T004", "cantidad", "3");
+        ejemplo("reservas", "cliente", "C007", "tipo", "Tour", "servicio", "T005", "cantidad", "2");
+        ejemplo("reservas", "cliente", "C008", "tipo", "Paquete", "servicio", "P003", "cantidad", "2");
+        ejemplo("reservas", "cliente", "C009", "tipo", "Tour", "servicio", "T006", "cantidad", "4");
+        ejemplo("reservas", "cliente", "C010", "tipo", "Paquete", "servicio", "P004", "cantidad", "3");
+        ejemplo("ventas", "reserva", "R001", "fecha", hoy.toString());
+        ejemplo("ventas", "reserva", "R002", "fecha", hoy.toString());
+        ejemplo("ventas", "reserva", "R003", "fecha", hoy.toString());
+        ejemplo("ventas", "reserva", "R005", "fecha", hoy.toString());
+        ejemplo("ventas", "reserva", "R006", "fecha", hoy.toString());
+        ejemplo("ventas", "reserva", "R007", "fecha", hoy.toString());
+        ejemplo("ventas", "reserva", "R008", "fecha", hoy.toString());
+    }
+
+    private void ejemplo(String modulo, String... campos) {
+        Map<String,String> datos = new HashMap<>();
+        datos.put("modulo", modulo);
+        datos.put("accion", "crear");
+        for (int i = 0; i < campos.length; i += 2) {
+            datos.put(campos[i], campos[i + 1]);
+        }
+        int anterior = cantidadRegistros(modulo);
+        String resultado = operar(datos);
+        if (cantidadRegistros(modulo) != anterior + 1) {
+            throw new IllegalStateException("Datos de ejemplo: " + resultado);
+        }
     }
 
     private static void enviar(HttpExchange x, int status, String tipo, String body) throws IOException {
