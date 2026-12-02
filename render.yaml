@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: ruta-ica-grupo03
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
