@@ -3,6 +3,9 @@
 (async()=>{
  const job=await chrome.runtime.sendMessage({action:'job'});if(!job)return;
  const {id,key,placa,dni,deadline}=job;
+ if(key!=='broker'&&job.caseId)chrome.runtime.onMessage.addListener((m,_,reply)=>{
+   if(m.action==='ownedSource'&&m.caseId===job.caseId&&m.key===key)reply(location.href)
+ });
  const send=data=>chrome.runtime.sendMessage({action:'update',id,...data});
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
@@ -264,6 +267,69 @@ async function portal(k,id,submitted,manual,claim){
  return {state:'submit'};
 }
 
+ const vehicleIds={serie:'Input_Chasis',anio:'Input_Annio',asientos:'Input_NroAsientos',clase:'b10-DropdownSelect',marca:'b11-DropdownSelect',uso:'b12-DropdownSelect',modelo:'b13-DropdownSelect',zona:'b14-DropdownSelect'};
+ const names={serie:'chasis',anio:'año',asientos:'asientos',clase:'clase',marca:'marca',uso:'uso',modelo:'modelo',zona:'zona'};
+ const labels={serie:/CHASIS|SERIE/,anio:/\bANO\b|ANNIO/,asientos:/ASIENTOS/,clase:/CLASE/,marca:/MARCA/,uso:/\bUSO\b/,modelo:/\bMODELO\b(?!.*VERSION)/,zona:/ZONA DE CIRCULACION/};
+ const changes=new Map();
+ let opened=false, saved=false, stable='', editing=false;
+ function fieldFor(k,root){
+   const within=e=>!root||root.contains(e);
+   const direct=only(all('[id$="-'+vehicleIds[k]+'"]').filter(within));
+   return direct||only(all('input,select').filter(e=>within(e)&&labels[k].test(label(e))&&!/VERSION|ESPECIFICO/.test(label(e))));
+ }
+ const valueOf=e=>norm(e?.selectedOptions?.[0]?.textContent??e?.value);
+ const equal=(k,a,b)=>['serie','anio','asientos'].includes(k)?clean(a)===clean(b):norm(a)===norm(b);
+ async function reconcile(plan,plateField){
+   const dialogs=all('[role=dialog],dialog[open],.popup-dialog,.osui-popup').filter(e=>/ACTUALIZAR DATOS|DATOS DEL VEHICULO/.test(norm(e.innerText)));
+   const root=only(dialogs.filter(d=>!dialogs.some(x=>x!==d&&d.contains(x))));
+   if(dialogs.length&&!root)return false;
+   const expected=plan.fields;
+   const ready=async()=>await active()&&plateField.isConnected&&plateField.value===plan.plate&&!norm(document.body.innerText).includes('UN MOMENTO, POR FAVOR');
+   const keys=['serie','anio','asientos','clase','marca','modelo','uso','zona'];
+   const fields=keys.map(k=>[k,fieldFor(k,root)]);
+   const differs=fields.filter(([k,e])=>e&&norm(expected[k])&&!equal(k,expected[k],valueOf(e)));
+   const snapshot=JSON.stringify(fields.map(([k,e])=>[k,valueOf(e),!!e?.disabled,!!e?.readOnly]));
+   if(stable!==snapshot){stable=snapshot;return false}
+   if(differs.length){
+     const [k,e]=differs[0];
+     if(!opened&&!root){
+       const link=only(all('a,button,[role=button]').filter(x=>norm(x.innerText)==='ACTUALIZAR DATOS'&&!x.disabled&&x.getAttribute('aria-disabled')!=='true'));
+       if(link&&await ready()&&link.isConnected){
+         opened=true;stable='';link.click();await notice('Actualizando '+differs.map(([key])=>names[key]).join(', ')+'.');return false
+       }
+     }
+     const target=String(expected[k]).trim();
+     if(e.disabled||e.readOnly||saved||(changes.get(k)||0)>=2){
+       await notice('La Positiva no confirmó el cambio de '+names[k]+'. Revisa ese campo.',true);return false
+     }
+     if(!await ready()||!e.isConnected||e.disabled||e.readOnly)return false;
+     if(e.options){
+       const option=only([...e.options].filter(o=>!o.disabled&&norm(o.textContent)===norm(target)));
+       if(!option){await notice('Falta una opción exacta para '+names[k]+'.',true);return false}
+       e.value=option.value
+     }else if(e instanceof HTMLInputElement&&['text','number','tel','search'].includes(e.type)){
+       e.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,target)
+     }else{await notice('Revisa el control de '+names[k]+'.',true);return false}
+     changes.set(k,(changes.get(k)||0)+1);editing=true;stable='';
+     e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));e.blur?.();
+     await notice('Verificando '+names[k]+' en La Positiva.');return false
+   }
+   if(opened&&editing&&!saved&&fields.some(([key,el])=>el&&changes.has(key))){
+     const save=only(all('button,[role=button]').filter(e=>(!root||root.contains(e))&&!e.disabled&&e.getAttribute('aria-disabled')!=='true'&&
+       (['GUARDAR DATOS DEL VEHICULO','GUARDAR DATOS','GUARDAR CAMBIOS'].includes(norm(e.innerText))||(root&&['GUARDAR','ACTUALIZAR'].includes(norm(e.innerText))))));
+     if(save&&await ready()&&save.isConnected){
+       saved=true;stable='';save.click();await notice('Comprobando los datos guardados.');return false
+     }
+   }
+   if(root){await notice('Comprueba el formulario de actualización del vehículo.',true);return false}
+   for(const [k,e] of fields){
+     if(!e||!valueOf(e)||/^(SELECC|ELIGE)/.test(valueOf(e))||e.validity?.valid===false){
+       await notice('Falta verificar '+names[k]+'.',true);return false
+     }
+   }
+   return true
+ }
+
  let manual=!!job.manual,submitted=!!job.submitted,prompt='',started=Date.now(),stage='',sentAt=0;
  const notice=async (p,needsUser=false)=>{
     if(p!==prompt){prompt=p;await send({progress:p,needsUser})}
@@ -319,7 +385,7 @@ async function portal(k,id,submitted,manual,claim){
     }else if(path!=='/ColocacionSeguros/SOATIndividualPlacement'){
       await notice('Abre Autogestión → Autoseg → Colocación de Seguros.',true)
     }else if(!busy&&!n.includes('PRECIO DE SOAT')){
-      const plateField=only(all('input[id$="-Input_Search"]'));
+      const plateField=only(all('input[id$="-Input_Search"]'))||(opened&&only([...document.querySelectorAll('input[id$="-Input_Search"]')].filter(e=>e.value===plan.plate)));
       const search=async(field,value,i)=>{
         if(!field||field.disabled||stage==='clicked'+i)return;
         if(field.value&&field.value!==value){await notice('Hay otro valor escrito. Revisa el campo.',true);return}
@@ -328,26 +394,13 @@ async function portal(k,id,submitted,manual,claim){
       };
       if(n.includes('COTIZACIONES EXISTENTES')){
         if(plateField?.value===plan.plate)await press(2,'NUEVO')
+      }else if(opened&&plateField?.value===plan.plate&&stage!=='clicked3'&&n.includes('ACTUALIZAR DATOS')&&!n.includes('DATOS DEL CONTRATANTE')){
+        if(await reconcile(plan,plateField))await press(3,'CONTINUAR')
       }else if(n.includes('INGRESA LA PLACA')&&plateField){
         if(!n.includes('DATOS DEL VEHICULO')){
           if(stage!=='clicked2')await search(plateField,plan.plate,1)
         }else if(plateField.value===plan.plate&&stage!=='clicked3'){
-          const ids={serie:'Input_Chasis',anio:'Input_Annio',asientos:'Input_NroAsientos',clase:'b10-DropdownSelect',marca:'b11-DropdownSelect',uso:'b12-DropdownSelect',modelo:'b13-DropdownSelect',zona:'b14-DropdownSelect'};
-          let valid=true;
-          for(const [k,suffix] of Object.entries(ids)){
-            const e=only(all('[id$="-'+suffix+'"]')),v=e?.selectedOptions?.[0]?.textContent||e?.value;
-            const target=plan.fields[k];
-            if(!e||!norm(v)||/^(SELECC|ELIGE)/.test(norm(v))){valid=false;await notice('Comprueba el campo '+k+'.',true);break}
-            if(target&&clean(target)!==clean(v)){
-              valid=false;
-              const option=only([...(e.options||[])].filter(o=>!o.disabled&&norm(o.textContent)===norm(target)));
-              if(option&&!e.disabled&&await active()&&stage!=='edit'+k){
-                stage='edit'+k;e.value=option.value;e.dispatchEvent(new Event('change',{bubbles:true}))
-              }else await notice('Diferencia en '+k+'. Revisa Actualizar Datos antes de continuar.',true);
-              break
-            }
-          }
-          if(valid)await press(3,'CONTINUAR')
+          if(await reconcile(plan,plateField))await press(3,'CONTINUAR')
         }
       }else if(n.includes('DATOS DEL CONTRATANTE')&&stage!=='clicked5'){
         const docs=[...n.matchAll(/\bDNI\s*:\s*(\d{8})\b/g)].map(m=>m[1]);

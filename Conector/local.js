@@ -1,12 +1,12 @@
 if(location.origin==='__ORIGIN__' && location.pathname==='/' &&
-   document.querySelector('meta[name=josh-soat][content="3.3.2"]')){
- const emit=data=>window.postMessage({bridge:'josh-res',version:'3.3.2',...data},location.origin);
+   document.querySelector('meta[name=josh-soat][content="3.4.0"]')){
+ const emit=data=>window.postMessage({bridge:'josh-res',version:'3.4.0',...data},location.origin);
  window.addEventListener('message',event=>{
    if(event.source!==window||event.origin!==location.origin||event.data?.bridge!=='josh-req')return;
-   const {action,id,keys,placa,dni,key,plan}=event.data;
+   const {action,id,keys,placa,dni,key,plan,caseId}=event.data;
    if(action==='hello'){emit({action:'connected'});return}
    if(!['start','cancel','focus'].includes(action))return;
-   chrome.runtime.sendMessage({action,id,keys,placa,dni,key,plan}).catch(()=>emit({action:'disconnected'}));
+   chrome.runtime.sendMessage({action,id,keys,placa,dni,key,plan,caseId}).catch(()=>emit({action:'disconnected'}));
  });
  chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
    if(msg.key!=='broker'||!msg.text){emit(msg);return}

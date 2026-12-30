@@ -9,6 +9,23 @@ const store=chrome.storage.session;
 const cancelled=new Set();
 const get=async id=>(await store.get(String(id)))[id];
 const send=(tab,d)=>chrome.tabs.sendMessage(tab,d).catch(()=>{});
+async function closeSources(localID,caseId){
+ if(!caseId)return;
+ const entries=Object.entries(await store.get(null)).filter(([k,v])=>k.startsWith('source:')&&v.localID===localID&&v.caseId===caseId);
+ await Promise.all(entries.map(async ([k,v])=>{
+   const tab=Number(k.slice(7));
+   if(tab===localID||!['sunarp','soat','dni'].includes(v.key))return;
+   const href=await send(tab,{action:'ownedSource',key:v.key,caseId});
+   if(typeof href!=='string')return;
+   const url=new URL(href),target=new URL(urls[v.key]);
+   if(url.origin!==target.origin)return;
+   if(v.key==='sunarp'?!url.pathname.startsWith('/consulta-vehicular/'):!url.pathname.startsWith(target.pathname))return;
+   await store.remove(String(tab));
+   await chrome.tabs.remove(tab).catch(()=>{})
+ }));
+ await store.remove(entries.map(([k])=>k))
+}
+
 async function remove(localID,id){
  const entries=await store.get(null);
  await store.remove(Object.keys(entries).filter(k=>entries[k].localID===localID&&(!id||id===entries[k].id)));
@@ -17,7 +34,7 @@ chrome.tabs.onRemoved.addListener(async tab=>{
  const job=await get(tab);
  const linked=job?.key==='broker'&&Object.entries(await store.get(null)).some(([k,j])=>k!==String(tab)&&j.id===job.id&&j.localID===job.localID);
  if(job&&!linked&&!job.done)await send(job.localID,{id:job.id,key:job.key,code:'cancel',error:'Pestaña cerrada. Puedes reintentar.'});
- await store.remove(String(tab));await remove(tab)
+ await store.remove([String(tab),"source:"+tab]);await remove(tab)
 });
 chrome.tabs.onCreated.addListener(async tab=>{
  if(!tab.openerTabId)return;
@@ -42,13 +59,13 @@ async function handle(msg,sender){
    if(cancelled.has(msg.id))return;
    if(!Object.hasOwn(urls,key)||(['broker','dni'].includes(key)&&!msg.dni))continue;
    const publicPlate=key==='sunarp'||key==='soat';
-   const j={plan:key==="broker"?msg.plan:undefined,localID:tab,key,id:msg.id,placa:publicPlate||key==='broker'?msg.placa:'',dni:publicPlate?'':msg.dni,
+   const j={caseId:msg.caseId,plan:key==="broker"?msg.plan:undefined,localID:tab,key,id:msg.id,placa:publicPlate||key==='broker'?msg.placa:'',dni:publicPlate?'':msg.dni,
     deadline:Date.now()+480000};
    let page;
    try{
     page=await chrome.tabs.create({active:key==='sunarp'||key==='broker'||msg.keys.length===1,url:'about:blank'});
     if(cancelled.has(msg.id)){await chrome.tabs.remove(page.id);return}
-    await store.set({[page.id]:j});
+    await store.set({[page.id]:j,...(key!=='broker'&&msg.caseId?{['source:'+page.id]:{localID:tab,caseId:msg.caseId,key}}:{})});
     if(cancelled.has(msg.id)){await store.remove(String(page.id));await chrome.tabs.remove(page.id);return}
     await chrome.tabs.update(page.id,{url:urls[key]})
    }catch{
@@ -80,9 +97,12 @@ async function handle(msg,sender){
   if(!msg.progress){if(job.key==='broker')await remove(job.localID,job.id);else await store.remove(String(tab))}
   const d={key:job.key,id:job.id,progress:msg.progress,manual:!!(msg.manual||msg.needsUser),code:msg.code,error:msg.error,text:msg.text,img:msg.img};
   const accepted=await send(job.localID,d);
-  if(job.key==='broker'&&msg.text)return accepted===true;
+  if(job.key==='broker'&&msg.text){
+    if(accepted===true)await closeSources(job.localID,job.caseId).catch(()=>{});
+    return accepted===true
+  }
   if(!msg.progress&&!msg.error&&job.key!=='broker'){
-    if(msg.text)await chrome.tabs.remove(tab).catch(()=>{});
+    if(msg.text||msg.img)await chrome.tabs.remove(tab).catch(()=>{});
     if(!(Object.values(await store.get(null)).some(x=>x.id===job.id)))await chrome.tabs.update(job.localID,{active:true}).catch(()=>{})
   }
  }

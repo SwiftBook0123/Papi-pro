@@ -1,10 +1,10 @@
 [package]
 name = "josh-soat"
-version = "3.3.2"
+version = "3.4.0"
 edition = "2024"
 rust-version = "1.88"
 publish = false
-description = "Ficha local para consultas SOAT individuales"
+description = "Ficha web para consultas SOAT individuales"
 
 
 [[bin]]

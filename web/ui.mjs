@@ -74,11 +74,11 @@ async function requestTabs(id,keys){
  let plan;
  if(auto.includes('broker')){
    const v=compare(state.data.sunarp,historyFor(index,state.p)).combined;
-   try{plan=await localRequest('/positiva',JSON.stringify({placa:state.p}));plan.fields={serie:v.serie,marca:v.marca,modelo:v.modelo,anio:v.anio,asientos:v.asientos}}
+   try{plan=await localRequest('/positiva',JSON.stringify({placa:state.p}));plan.fields={serie:v.serie,marca:v.marca,modelo:v.modelo,anio:v.anio,asientos:v.asientos||(state.data.soat?.serie===v.serie?state.data.soat.asientos:null),clase:$('vehicleClass').value.trim(),uso:$('vehicleUse').value.trim(),zona:$('vehicleZone').value.trim()}}
    catch{if(id===state.id)settle('broker',null,'Revisa placa, serie, DNI y versión del servidor de JOSH.');return}
    if(id!==state.id||!state.pending.has('broker'))return
  }
- if(auto.length)bridge({plan,action:'start',id,keys:auto,placa:state.p,dni:auto.includes('dni')||auto.includes('broker')?state.doc:''})
+ if(auto.length)bridge({plan,caseId:state.caseId,action:'start',id,keys:auto,placa:state.p,dni:auto.includes('dni')||auto.includes('broker')?state.doc:''})
 }
 function focusSource(key){bridge({action:'focus',key,id:state.id})}
 const sourceLabels={...names,'api-soat':'JSON.pe · SOAT','api-placa':'JSON.pe · Placa','llami-placa':'LlamiAPI · Placa','llami-soat':'LlamiAPI · SOAT'};
@@ -131,7 +131,8 @@ function fieldList(element,rows){
 function clearCase(){
  if(state)bridge({action:'cancel',id:state.id});
  clearTimeout(timer);controller?.abort();
- state={p:'',id:crypto.randomUUID(),doc:'',data:{},statuses:{},manual:new Set(),pending:new Set(),amount:''};
+ for(const k of ['vehicleClass','vehicleUse','vehicleZone'])$(k).value='';
+ state={p:'',caseId:crypto.randomUUID(),id:crypto.randomUUID(),doc:'',data:{},statuses:{},manual:new Set(),pending:new Set(),amount:''};
  message('');$('brokerStatus').textContent='Para cotizar, verifica primero el DNI y los datos del vehículo.';
  $('stamp').textContent='Sesión web · Sin emisión de pólizas';$('more').open=false;$('salePanel').open=false;draw()
 }
@@ -331,7 +332,8 @@ function draw(){
  $('useWeb').hidden=mode!=='api'||!connected||busy||!p||!webMissing().length;
  $('configNav').disabled=$('editApis').disabled=$('configure').disabled=busy||!session;
  $('retry').hidden=busy||!p||!retryKeys().length;
- $('quote').disabled=busy||!d.nombre||!v.serie||!!conflicts.length||now==='Revisar'||!!state.amount;
+ for(const k of ['vehicleClass','vehicleUse','vehicleZone'])$(k).disabled=busy||!!state.amount||!p;
+ $('quote').disabled=busy||!!review||!d.nombre||!v.serie||!!conflicts.length||now==='Revisar'||!!state.amount;
  $('readQuote').hidden=!d.nombre||busy||!!conflicts.length||!v.serie||now==='Revisar';
  $('brokerFocus').hidden=!state.pending.has('broker');
  $('search').disabled=!session;
@@ -457,7 +459,7 @@ window.addEventListener('message',async e=>{
  if(e.origin!==location.origin||e.source!==window||e.data?.bridge!=='josh-res')return;
  const {action,id,key,progress,error,text,img}=e.data;
  if(action==='disconnected'){connected=false;if(mode==='bridge')mode='manual';method();if(state.pending.size)stop();message('Recarga JOSH para volver a conectar el navegador.',true);return}
- if(action==='connected'){if(e.data.version!=='3.3.2'){message('Actualiza el conector a la versión 3.3.2 y recarga esta página.',true);return}connected=true;if(!explicit)mode='bridge';method();draw();return}
+ if(action==='connected'){if(e.data.version!=='3.4.0'){message('Actualiza el conector a la versión 3.4.0 y recarga esta página.',true);return}connected=true;if(!explicit)mode='bridge';method();draw();return}
  if(state.id!==id||!state.pending.has(key))return;
  function notify(v){
   if(state.id!==id||!state.pending.has(key))return;

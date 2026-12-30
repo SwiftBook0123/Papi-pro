@@ -150,3 +150,5 @@ select{font:600 14px 'Segoe UI',system-ui,sans-serif;color:var(--ink);width:48%;
 @media(max-width:640px){#sunarpStep{flex-direction:column;align-items:stretch;gap:9px}}
 
 #vinMatched{margin-top:13px;border-radius:8px;padding:10px 13px;background:#e1f5ef;color:#055e4c;font-size:13px}
+
+.confirmed{margin:12px 0;font-size:14px}.confirmed summary{font-weight:600}.confirmed label{display:block;margin:8px 0}.confirmed input{display:block;width:100%;padding:8px;border:1px solid #b9c7d2;border-radius:6px;background:white;color:#122d43}

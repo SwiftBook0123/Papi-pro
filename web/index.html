@@ -1,5 +1,5 @@
 <!doctype html><html lang="es-PE"><head>
-<meta charset="utf-8"><meta name="josh-soat" content="3.3.2">
+<meta charset="utf-8"><meta name="josh-soat" content="3.4.0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JOSH • Consultas SOAT</title><link rel="stylesheet" href="/styles.css"><link rel="icon" href="/mark.svg"><script type="module" src="/ui.mjs"></script>
 </head><body>
@@ -19,7 +19,7 @@
  <span>En SUNARP, pulsa «Realizar búsqueda». JOSH consulta La Positiva y ElDNI automáticamente. Al consultar el SOAT aceptas la política de privacidad de La Positiva.</span>
  <button type="button" id="lookupWeb" hidden>Buscar en las tres webs</button>
 </div>
-<div id="setup" hidden><a href="/Conector.zip" download>Descargar conector</a> para consultas automáticas en Chrome o Edge. <button class="text" id="configure">Ver pasos</button></div><div id="providerLine" hidden><span id="apiStatus"></span><button class="text" id="useWeb" hidden>Completar por web</button><button class="text" id="editApis">Configurar</button></div><div id="message" role="status" aria-live="polite"></div>
+<div id="setup" hidden><a href="/Conector.zip" download>Descargar conector 3.4.0</a> para consultas automáticas en Chrome o Edge. <button class="text" id="configure">Ver pasos</button></div><div id="providerLine" hidden><span id="apiStatus"></span><button class="text" id="useWeb" hidden>Completar por web</button><button class="text" id="editApis">Configurar</button></div><div id="message" role="status" aria-live="polite"></div>
 <div id="sunarpStep" hidden><div><strong>Placa lista en SUNARP</strong><p>Completa la verificación si aparece y pulsa «Realizar búsqueda». La ficha se cargará aquí.</p></div><button type="button" id="toSunarp">Ir a SUNARP</button></div>
 <div class="layout"><div class="left">
 <section class="car"><div class="title"><h2>Ficha vehicular</h2><button class="text" id="importBtn">Importar ficha</button></div>
@@ -48,6 +48,10 @@
 </aside>
 <section id="sources"><div class="title"><h2>Fuentes</h2><button id="retry" class="text" hidden>Reintentar</button></div><div id="rows"></div></section>
 <section class="quote"><div class="title"><h2>La Positiva</h2><strong id="price"></strong></div><p id="brokerStatus">Para cotizar, verifica primero el DNI y los datos del vehículo.</p>
+<details class="confirmed"><summary>Datos confirmados del vehículo</summary><p>Solo completa lo que confirmó el cliente. Si dejas un campo vacío se conserva el dato de La Positiva.</p>
+<label>Clase<input id="vehicleClass" maxlength="80" placeholder="Ej. Camión Baranda"></label>
+<label>Uso<input id="vehicleUse" maxlength="80" placeholder="Ej. Carga"></label>
+<label>Zona de circulación<input id="vehicleZone" maxlength="80" placeholder="Ej. Huánuco"></label></details>
 <button id="brokerFocus" hidden class="text">Ver pestaña del portal</button><button class="dark" id="quote" disabled>Abrir cotizador</button><button class="text" id="readQuote" hidden>Importar cotización</button></section>
 </div></div>
 </div>
@@ -61,7 +65,7 @@
 <div class="stats" id="stats"></div>
 <p>Los archivos se leen localmente. Las sugerencias nuevas duran hasta cerrar o recargar la pestaña. Para importar otro lote, vuelve a seleccionar archivos. El modelo incluido se conserva.</p>
 </section></div>
-<footer><div>JOSH SOAT <span>3.3.2</span></div><span id="stamp">Sesión web · Sin emisión de pólizas</span><button class="text" id="help">Ayuda y privacidad</button></footer>
+<footer><div>JOSH SOAT <span>3.4.0</span></div><span id="stamp">Sesión web · Sin emisión de pólizas</span><button class="text" id="help">Ayuda y privacidad</button></footer>
 </main>
 <div id="toast" role="status" hidden></div><dialog id="modal"><div class="title"><h2 id="modalTitle"></h2><button aria-label="Cerrar" id="close">×</button></div>
 <div id="monitor" hidden>
@@ -101,7 +105,7 @@
 <details id="how"><summary>Cómo activar el conector</summary>
 <ol class="setupList"><li><a href="/Conector.zip" download>Descarga el conector</a> y extrae el ZIP en una carpeta que quieras conservar.</li>
 <li>Abre <b>chrome://extensions</b> o <b>edge://extensions</b>. Activa el modo de desarrollador.</li>
-<li>Elige <b>Cargar descomprimida</b> y selecciona la carpeta <b>Conector</b>. Si tenías una versión anterior, desactívala.</li>
+<li>Elige <b>Cargar descomprimida</b> y selecciona la carpeta <b>Conector</b>. Desactiva el conector anterior antes de cargar esta versión.</li>
 <li>Vuelve a esta pestaña, recarga y comprueba que aparezca <b>Conector activo</b>.</li></ol></details>
 <label class="checkline" id="rememberLine" hidden><input type="checkbox" id="remember">Recordar en el Administrador de credenciales de Windows</label>
 <p id="privacyNote"></p>
@@ -112,7 +116,7 @@
 <div id="import" hidden><p id="instructions"></p><div id="attachments"><label id="drop">Pega una captura o selecciona un archivo<input type="file" id="doc" accept=".jpg,.jpeg,.png,.webp,.pdf"></label></div>
 <textarea id="paste" rows="7" placeholder="Pega el texto del resultado aquí" spellcheck="false" aria-label="Resultado"></textarea>
 <p id="feedback" role="status"></p><button class="primary" id="apply">Verificar e importar</button></div>
-<div id="about" hidden><p>La consulta no inicia una venta. JOSH completa la placa en SUNARP y espera a que pulses «Realizar búsqueda». Lee la ficha al aparecer. El SOAT y el DNI se consultan automáticamente en paralelo. Al consultar en La Positiva aceptas su política de privacidad. JOSH no marca la opción de finalidades secundarias. Usa datos autorizados. El DNI corresponde al contratante, que puede ser distinto del propietario. El precio solo se muestra al leer una cotización con placa, DNI y nombre coincidentes.</p><p>La sede registral no determina la zona de circulación. Verifica el uso con el cliente y confirma la vigencia antes de compartir una cotización.</p>
+<div id="about" hidden><p>La consulta no inicia una venta. JOSH completa la placa en SUNARP y espera a que pulses «Realizar búsqueda». Lee la ficha al aparecer. El SOAT y el DNI se consultan automáticamente en paralelo. Al consultar en La Positiva aceptas su política de privacidad. JOSH no marca la opción de finalidades secundarias. Usa datos autorizados. El DNI corresponde al contratante, que puede ser distinto del propietario. JOSH corrige los datos del vehículo que difieren de la ficha verificada. Tras leer el importe cierra las pestañas auxiliares del caso y conserva La Positiva. El precio solo se muestra al leer una cotización con placa, DNI y nombre coincidentes.</p><p>La sede registral no determina la zona de circulación. Verifica el uso con el cliente y confirma la vigencia antes de compartir una cotización.</p>
 <p>El OCR y los PDF se procesan en este equipo. No se guardan las consultas en disco desde JOSH. El navegador y los portales pueden mantener su propio historial. Cierra las pestañas de los portales cuando termines. ElDNI indica que guarda un historial en el navegador y su información es referencial.</p>
 <p>Al cotizar, el servidor recibe la placa para darle formato. El DNI y la ficha se pasan al conector desde tu navegador. En modo API, el servidor recibe tus claves y las dos consultas vehiculares usan la placa. El DNI se consulta por separado en ElDNI. Puedes cambiar las claves y el orden de los proveedores en Configuración.</p>
 <p>En modo asistido, abre la fuente, completa la búsqueda y pulsa Importar. En SUNARP puedes pegar una captura del resultado. En La Positiva copia la ficha desde la placa hasta la fecha de vencimiento.</p>
