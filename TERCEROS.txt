@@ -1,0 +1,20 @@
+JOSH SOAT 3.3 · Componentes incluidos
+
+Tesseract.js Core 5.1.1 y Tesseract OCR en WebAssembly.
+https://github.com/naptha/tesseract.js-core
+https://github.com/tesseract-ocr/tesseract
+Apache License 2.0. Ver LICENSE-OCR.txt.
+
+Datos de reconocimiento Tesseract en español e inglés. El modelo español procede de tessdata_fast. El inglés procede de la distribución de Tesseract del entorno de compilación.
+https://github.com/tesseract-ocr/tessdata_fast
+Apache License 2.0. Ver LICENSE-OCR.txt.
+
+PDF.js 5.4.149, Copyright 2024 Mozilla Foundation.
+https://github.com/mozilla/pdf.js
+Apache License 2.0. Ver LICENSE-PDF.txt.
+
+Los avisos de código de terceros se mantienen en los archivos de origen. Los datos de prueba del titular y las imágenes del cliente no se distribuyen en los paquetes.
+
+Las licencias de dependencias Rust se incluyen en LICENCIAS_RUST.txt. La compilación utiliza la cadena de Rust y MinGW para Windows de 64 bits. Las bibliotecas del sistema de Windows son provistas por el sistema operativo.
+https://www.rust-lang.org/policies/licenses
+https://www.mingw-w64.org/

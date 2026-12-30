@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "JOSH SOAT · Render",
+  "description": "Conecta una consulta web con los formularios visibles. No gestiona contraseñas ni emite pólizas.",
+  "version": "3.3.2",
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "__ORIGIN__/*"
+      ],
+      "js": [
+        "local.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://consultavehicular.sunarp.gob.pe/*",
+        "https://comprar.lapositiva.com.pe/consulta_soat/*",
+        "https://eldni.com/pe/buscar-datos-por-dni*",
+        "https://web.lapositiva.com.pe/*"
+      ],
+      "js": [
+        "forms.js"
+      ]
+    }
+  ]
+}
