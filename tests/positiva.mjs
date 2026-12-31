@@ -62,3 +62,31 @@ test('Cierra solo fuentes del caso, excepto pestañas reutilizadas y corredores'
  assert.deepEqual(removed.sort(),[10,11])
 })
 
+import {parseSoat} from '../web/core.mjs';
+test('Uso explícito, sin mezclar dos resultados',()=>{
+ const t='A1B-123\nClase: CAMIÓN BARANDA\nUso del vehículo: Carga\nTu SOAT venció el 01/01/2025';
+ assert.equal(parseSoat(t,'A1B123').uso,'CARGA');
+ assert.throws(()=>parseSoat(t+'\nUso: Particular','A1B123'));
+ assert.equal(parseSoat('A1B123\nMOTOCICLETA\nPARTICULAR\nTu SOAT vence el\n30/04/2099','A1B123').uso,'PARTICULAR')
+});
+test('Vigencia: completa la placa, consulta una vez y abre el detalle sin pulsar Comprar',async()=>{
+ let now=0,clicks=[],events=[],loaded=false,expanded=false;
+ const job={id:'demo',key:'soat',placa:'A1B123',deadline:30000};
+ class E {
+   constructor(text){this.innerText=text;this.isConnected=true;this.type='text';this.id='Input_Placa'}
+   get value(){return this.v||''}set value(v){this.v=v}
+   getClientRects(){return [1]}getAttribute(){return null}matches(){return false}closest(){return null}
+   click(){clicks.push(this.innerText);if(this===go)loaded=true;if(this===more)expanded=true}
+   dispatchEvent(){return true} focus(){doc.activeElement=this}blur(){doc.activeElement=null}
+ }
+ const input=new E('placa'),go=new E('Consultar'),more=new E('Ver detalles'),sale=new E('Comprar');
+ const doc={body:{get innerText(){return loaded?'A1B123\nTu SOAT vence el 01/01/2099\nVer detalles'+(expanded?'\nClase: CAMION\nTipo de uso: Carga':''):'Ingresa tu placa'}},addEventListener(){},querySelectorAll(q){
+ if(q==='input')return [input];
+ if(q.startsWith('button'))return loaded?[more,sale]:[go,sale];
+ return []
+ }};
+ const Event=class{};
+ await vm.runInNewContext(source,{location:new URL('https://comprar.lapositiva.com.pe/consulta_soat/'),document:doc,window:{},HTMLInputElement:E,InputEvent:Event,KeyboardEvent:Event,Event,getComputedStyle:()=>({}),Date:{now:()=>now},setTimeout:(f,n)=>{now+=n;f()},chrome:{runtime:{sendMessage:async m=>m.action==='job'?job:m.action==='submitted'?true:events.push(m)}}});
+ assert.deepEqual(clicks,['placa','Consultar','Ver detalles']);
+ assert.equal(parseSoat(events.at(-1).text,'A1B123').uso,'CARGA')
+});

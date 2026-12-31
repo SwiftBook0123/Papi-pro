@@ -55,7 +55,7 @@ async function handle(msg,sender){
   }
   if(msg.action!=='start'||!Array.isArray(msg.keys)||!/^[A-Z0-9]{6}$/.test(msg.placa)||!/\d/.test(msg.placa)||!/^[0-9a-f-]{20,50}$/i.test(msg.id))return;
   if(msg.dni&&!/^\d{8}$/.test(msg.dni))return;
-  for(const key of new Set(msg.keys)){
+  for(const key of [...new Set(msg.keys)].sort((a,b)=>Number(a==="soat")-Number(b==="soat"))){
    if(cancelled.has(msg.id))return;
    if(!Object.hasOwn(urls,key)||(['broker','dni'].includes(key)&&!msg.dni))continue;
    const publicPlate=key==='sunarp'||key==='soat';
@@ -63,7 +63,7 @@ async function handle(msg,sender){
     deadline:Date.now()+480000};
    let page;
    try{
-    page=await chrome.tabs.create({active:key==='sunarp'||key==='broker'||msg.keys.length===1,url:'about:blank'});
+    page=await chrome.tabs.create({active:key==='soat'||key==='broker'||msg.keys.length===1,url:'about:blank'});
     if(cancelled.has(msg.id)){await chrome.tabs.remove(page.id);return}
     await store.set({[page.id]:j,...(key!=='broker'&&msg.caseId?{['source:'+page.id]:{localID:tab,caseId:msg.caseId,key}}:{})});
     if(cancelled.has(msg.id)){await store.remove(String(page.id));await chrome.tabs.remove(page.id);return}
@@ -103,6 +103,10 @@ async function handle(msg,sender){
   }
   if(!msg.progress&&!msg.error&&job.key!=='broker'){
     if(msg.text||msg.img)await chrome.tabs.remove(tab).catch(()=>{});
+    if(job.key==='soat'){
+      const sun=Object.entries(await store.get(null)).find(([,j])=>j.id===job.id&&j.localID===job.localID&&j.key==='sunarp');
+      if(sun)await chrome.tabs.update(Number(sun[0]),{active:true}).catch(()=>{})
+    }
     if(!(Object.values(await store.get(null)).some(x=>x.id===job.id)))await chrome.tabs.update(job.localID,{active:true}).catch(()=>{})
   }
  }

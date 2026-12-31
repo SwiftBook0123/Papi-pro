@@ -1,36 +1,18 @@
 <!doctype html><html lang="es-PE"><head>
-<meta charset="utf-8"><meta name="josh-soat" content="3.4.0">
+<meta charset="utf-8"><meta name="josh-soat" content="3.5.0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JOSH • Consultas SOAT</title><link rel="stylesheet" href="/styles.css"><link rel="icon" href="/mark.svg"><script type="module" src="/ui.mjs"></script>
 </head><body>
-<header><nav><div class="brand"><img src="/mark.svg" width="35" height="35" alt="">JOSH <small>SOAT</small></div>
-<div class="tabs"><button id="toCase" class="here">Consulta</button><button id="toArchive">Historial local</button><button id="activity">Actividad</button><button id="configNav">Configuración</button></div>
-<div class="utilities"><button id="mode" title="Configurar fuentes y claves" aria-label="Configurar fuentes y claves"><i></i><span id="modeText">Modo asistido</span><b>⌄</b></button><button id="exit" title="Cerrar aplicación" aria-label="Cerrar aplicación"><svg viewBox="0 0 24 24"><path d="M10 3H4v18h6M8 12h13m-5-5 5 5-5 5"/></svg></button></div>
-</nav></header>
-<main>
-<div id="caseView">
-<div class="heading"><div><small>SEGURO VEHICULAR</small><h1>Consulta SOAT</h1></div>
-<div class="tools"><button id="copyAll">Copiar ficha</button><button id="excel">Copiar fila Excel</button><button id="headers" title="Copiar encabezados para la primera fila de Excel">Encabezados</button><button class="flat" id="reset"><span>＋</span> Nuevo caso</button></div></div>
+
+<header class="glass"><b><em>J</em> JOSH <span>|</span> SOAT</b>
+<button id="mode" aria-label="Configuración"><i></i><span id="modeText"></span><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.7 2.6 2 .9 2.4-1.1 2 3.5-2.1 1.8v4.6l2.1 1.8-2 3.5-2.4-1.1-2 .9L14 22h-4l-.7-2.6-2-.9-2.4 1.1-2-3.5L5 14.3V9.7L2.9 7.9l2-3.5 2.4 1.1 2-.9z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/></svg></b></button></header>
+<main><h1>Cotizar SOAT</h1>
 <form id="form" autocomplete="off">
-<label>Placa nacional<div class="input"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 10h12M6 14h2m3 0h7"/></svg><input id="plate" placeholder="ABC-123" maxlength="7" required autocapitalize="characters" spellcheck="false" aria-label="Placa nacional"></div></label>
-<label>DNI del contratante <em>Opcional</em><div class="input"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="2"/><path d="M5 16q3-5 6 0m3-6h5m-5 4h5"/></svg><input id="dni" placeholder="8 dígitos" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" aria-label="DNI del contratante"></div></label>
-<button id="search" disabled type="submit" class="primary"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span id="searchName">Buscar</span></button><button type="button" id="cancel" class="danger" hidden>Detener</button></form>
-<div class="webBar" id="webBar" hidden>
- <span>En SUNARP, pulsa «Realizar búsqueda». JOSH consulta La Positiva y ElDNI automáticamente. Al consultar el SOAT aceptas la política de privacidad de La Positiva.</span>
- <button type="button" id="lookupWeb" hidden>Buscar en las tres webs</button>
-</div>
-<div id="setup" hidden><a href="/Conector.zip" download>Descargar conector 3.4.0</a> para consultas automáticas en Chrome o Edge. <button class="text" id="configure">Ver pasos</button></div><div id="providerLine" hidden><span id="apiStatus"></span><button class="text" id="useWeb" hidden>Completar por web</button><button class="text" id="editApis">Configurar</button></div><div id="message" role="status" aria-live="polite"></div>
-<div id="sunarpStep" hidden><div><strong>Placa lista en SUNARP</strong><p>Completa la verificación si aparece y pulsa «Realizar búsqueda». La ficha se cargará aquí.</p></div><button type="button" id="toSunarp">Ir a SUNARP</button></div>
-<div class="layout"><div class="left">
-<section class="car"><div class="title"><h2>Ficha vehicular</h2><button class="text" id="importBtn">Importar ficha</button></div>
-<div class="banner"><div><small id="casePlate">PLACA PENDIENTE</small><h3 id="carName">Datos del vehículo</h3><p id="carDetail">Marca, modelo y año</p></div>
-<svg class="auto" id="moto" hidden viewBox="0 0 254 100" aria-hidden="true"><ellipse cx="128" cy="87" rx="111" ry="5" fill="#cedee2"/><g stroke="#19445b" stroke-width="2.7" stroke-linejoin="round" fill="#b4eadd"><g fill="#eff9fb" stroke-width="8"><circle cx="55" cy="66" r="19"/><circle cx="198" cy="66" r="19"/></g><path d="M45 33 83 44 113 69H55l34-30 61-6 13 20-25 19h-28L72 40Z"/><path d="M88 40h30q11-27 40-14l6 11-35 10h-21L89 44ZM167 23l15 2 7 12-18-2Z"/><path fill="none" stroke-width="5" d="m154 12 11 2 33 52M47 30l42 5 27 4m-7 31H55"/><path fill="#fff" d="m118 50 20-3 3 16-18 6Z"/></g></svg><svg id="auto" class="auto" viewBox="0 0 254 100" aria-hidden="true"><g fill="none" stroke="#88b3bb" stroke-width="1"><path d="M11 80h225m-209 6h72m90-64h42m-206 21h46m151 5h26" stroke-dasharray="5 5"/><ellipse cx="129" cy="80" rx="109" ry="5" fill="#cedee2" stroke="none"/></g>
-<g stroke="#235064" stroke-width="2.2" stroke-linejoin="round"><path fill="#b9e9e2" d="m30 47 33-5 30-22q28-4 64 0l33 20 31 8q10 2 11 12l1 13-17 2H29l-7-5 3-17Z"/>
-<path fill="#eff9fb" d="m76 42 22-17q6-2 20-2l1 19Zm50-19 27 1 29 17-55 1Z"/>
-<path d="M93 47v18l5 5h60l6-10v-14m-39 0 1 24m-25-19h8m24 0h8M25 53h15l-3 6H24m205-5-18-2 5 7h16" fill="none"/><path d="M28 69h13m171 0h20" fill="none"/>
-<g fill="#26465a"><circle cx="62" cy="70" r="16"/><circle cx="190" cy="70" r="16"/></g><g fill="#ecf8f9"><circle cx="62" cy="70" r="9"/><circle cx="190" cy="70" r="9"/></g></g></svg></div>
-<dl id="fields"></dl>
-<p id="vinMatched" hidden>El cero se comprobó en las filas de serie y VIN de la imagen.</p>
+<label class="glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l2.5-5h13l2.5 5v7H3z M3 11h18M6 14h2m8 0h2M5 18v2m14-2v2"/></svg><span>Placa<input id="plate" aria-label="Placa" maxlength="7" required placeholder="ABC-123" spellcheck="false"></span></label>
+<label class="glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2z M10 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 16q3-6 6 0m3-7h5m-5 4h5"/></svg><span>DNI del contratante<input id="dni" aria-label="DNI del contratante" maxlength="8" inputmode="numeric" required pattern="[0-9]{8}" placeholder="8 dígitos"></span></label>
+<button id="search" class="glass" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"/></svg>Cotizar SOAT</button><button type="button" id="cancel" class="glass" hidden>Detener</button></form>
+<div id="message" role="status"></div><div id="setup" hidden><a download href="/Conector.zip">Descargar conector 3.5.0</a> <button id="configure">Ver pasos</button></div>
+<div id="actions"><button id="focus" hidden>Ver pestaña</button><button id="brokerFocus" hidden>Ver La Positiva</button></div>
 <div id="vinBox" class="warning" hidden>
  <strong>Comprueba el VIN en la imagen de SUNARP</strong>
  <p id="vinReason"></p>
@@ -38,46 +20,17 @@
  <div class="vinActions"><input id="vinValue" autocomplete="off" spellcheck="false" aria-describedby="vinReason vinError"><button type="button" id="confirmVin">Confirmar VIN</button></div>
  <p role="alert" id="vinError"></p>
 </div>
-<p class="warning" id="conflict" hidden></p><details id="more"><summary>Ver antecedentes y sugerencias</summary><dl id="extra"></dl><div id="evidence"></div></details>
-</section>
-<section class="customer"><div class="title"><h2>Contratante</h2><button class="text" id="importID">Importar DNI</button></div><dl id="person"></dl><p id="customerCaption">Puedes consultar el vehículo sin datos personales.</p></section>
-<section class="check"><details id="salePanel"><summary>Datos de venta y contacto</summary><dl id="sale"></dl><p>Confirma con el cliente los campos pendientes. El teléfono, el correo y la forma de pago no figuran en la consulta vehicular.</p></details></section>
-</div><div class="right">
-<aside id="insurance"><div class="title"><h2>Estado del SOAT</h2><svg viewBox="0 0 24 24"><path d="m12 2 9 4v6q-1 7-9 10-8-3-9-10V6ZM8 12l3 3 5-6"/></svg></div>
-<strong id="state" aria-live="polite">Sin consultar</strong><button type="button" id="openSoat" hidden>Ver La Positiva</button><div class="divider"></div><dl id="summaryValues"></dl>
-</aside>
-<section id="sources"><div class="title"><h2>Fuentes</h2><button id="retry" class="text" hidden>Reintentar</button></div><div id="rows"></div></section>
-<section class="quote"><div class="title"><h2>La Positiva</h2><strong id="price"></strong></div><p id="brokerStatus">Para cotizar, verifica primero el DNI y los datos del vehículo.</p>
-<details class="confirmed"><summary>Datos confirmados del vehículo</summary><p>Solo completa lo que confirmó el cliente. Si dejas un campo vacío se conserva el dato de La Positiva.</p>
-<label>Clase<input id="vehicleClass" maxlength="80" placeholder="Ej. Camión Baranda"></label>
-<label>Uso<input id="vehicleUse" maxlength="80" placeholder="Ej. Carga"></label>
-<label>Zona de circulación<input id="vehicleZone" maxlength="80" placeholder="Ej. Huánuco"></label></details>
-<button id="brokerFocus" hidden class="text">Ver pestaña del portal</button><button class="dark" id="quote" disabled>Abrir cotizador</button><button class="text" id="readQuote" hidden>Importar cotización</button></section>
-</div></div>
-</div>
-<div id="archiveView" hidden>
-<div class="heading"><div><small>APRENDIZAJE</small><h1>Historial local</h1></div><button id="back">Volver a consulta</button></div>
-<section><div class="title"><h2>Certificados emitidos</h2><button class="text" id="clearHistory">Vaciar sesión</button></div>
-<p>Carga certificados SOAT en PDF o imagen. JOSH extrae los datos del vehículo aquí y excluye series repetidas o con datos incompatibles del cálculo de sugerencias.</p>
-<div class="buttons"><button id="folder" class="primary">Seleccionar carpeta</button><button id="files">Elegir archivos</button><button id="stopIndex" hidden>Detener</button></div>
-<input type="file" id="folderSelector" webkitdirectory multiple hidden><input type="file" id="fileSelector" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple hidden>
-<div id="indexStatus" role="status">No hay archivos cargados en esta sesión.</div><progress id="progress" hidden></progress>
-<div class="stats" id="stats"></div>
-<p>Los archivos se leen localmente. Las sugerencias nuevas duran hasta cerrar o recargar la pestaña. Para importar otro lote, vuelve a seleccionar archivos. El modelo incluido se conserva.</p>
-</section></div>
-<footer><div>JOSH SOAT <span>3.4.0</span></div><span id="stamp">Sesión web · Sin emisión de pólizas</span><button class="text" id="help">Ayuda y privacidad</button></footer>
-</main>
-<div id="toast" role="status" hidden></div><dialog id="modal"><div class="title"><h2 id="modalTitle"></h2><button aria-label="Cerrar" id="close">×</button></div>
-<div id="monitor" hidden>
-<p>Últimos eventos de esta sesión. El registro no incluye placas, DNI, nombres ni claves.</p>
-<div id="channels"></div>
-<div class="title"><h3>Consultas recientes</h3><button class="text" id="refreshActivity">Actualizar</button></div>
-<div id="events"></div><button id="jsonEvents">Copiar registro JSON</button></div>
-<div id="settings" hidden>
+<p class="warning" id="conflict" hidden></p>
+<section class="result glass"><div><h2>La Positiva</h2><p>Precio del SOAT</p><strong id="price" aria-live="polite">S/ —</strong><div id="validity"></div></div><img src="/truck.png" alt=""></section>
+<details class="glass" id="details"><summary><span id="verified">Datos del vehículo</span><span id="vehicle"></span></summary>
+<dl id="fields"></dl><div class="override"><label>Clase<input id="vehicleClass" maxlength="80" placeholder="Según ficha"></label><label>Uso<input id="vehicleUse" maxlength="80" placeholder="Según SOAT"></label><label>Zona de circulación<input id="vehicleZone" maxlength="80" placeholder="Según La Positiva"></label></div><small>Completa solo los cambios confirmados con el cliente.</small></details>
+<button id="reset" class="glass">＋ Nueva cotización</button></main>
+<dialog id="modal" class="glass"><div class="title"><h2>Configuración</h2><button aria-label="Cerrar" id="close">×</button></div>
+<div id="settings">
 <div class="choices" role="radiogroup" aria-label="Método de consulta">
 <label><input type="radio" name="method" value="api"><span>API</span></label>
 <label><input type="radio" name="method" value="bridge"><span>Web</span></label>
-<label><input type="radio" name="method" value="manual"><span>Asistido</span></label>
+
 </div>
 <div id="apiPrefs">
 <div class="switchLine"><label for="primaryApi">Proveedor principal</label>
@@ -113,12 +66,5 @@
 <p id="configError" role="alert"></p>
 <button class="primary" id="saveMode">Guardar configuración</button>
 </div>
-<div id="import" hidden><p id="instructions"></p><div id="attachments"><label id="drop">Pega una captura o selecciona un archivo<input type="file" id="doc" accept=".jpg,.jpeg,.png,.webp,.pdf"></label></div>
-<textarea id="paste" rows="7" placeholder="Pega el texto del resultado aquí" spellcheck="false" aria-label="Resultado"></textarea>
-<p id="feedback" role="status"></p><button class="primary" id="apply">Verificar e importar</button></div>
-<div id="about" hidden><p>La consulta no inicia una venta. JOSH completa la placa en SUNARP y espera a que pulses «Realizar búsqueda». Lee la ficha al aparecer. El SOAT y el DNI se consultan automáticamente en paralelo. Al consultar en La Positiva aceptas su política de privacidad. JOSH no marca la opción de finalidades secundarias. Usa datos autorizados. El DNI corresponde al contratante, que puede ser distinto del propietario. JOSH corrige los datos del vehículo que difieren de la ficha verificada. Tras leer el importe cierra las pestañas auxiliares del caso y conserva La Positiva. El precio solo se muestra al leer una cotización con placa, DNI y nombre coincidentes.</p><p>La sede registral no determina la zona de circulación. Verifica el uso con el cliente y confirma la vigencia antes de compartir una cotización.</p>
-<p>El OCR y los PDF se procesan en este equipo. No se guardan las consultas en disco desde JOSH. El navegador y los portales pueden mantener su propio historial. Cierra las pestañas de los portales cuando termines. ElDNI indica que guarda un historial en el navegador y su información es referencial.</p>
-<p>Al cotizar, el servidor recibe la placa para darle formato. El DNI y la ficha se pasan al conector desde tu navegador. En modo API, el servidor recibe tus claves y las dos consultas vehiculares usan la placa. El DNI se consulta por separado en ElDNI. Puedes cambiar las claves y el orden de los proveedores en Configuración.</p>
-<p>En modo asistido, abre la fuente, completa la búsqueda y pulsa Importar. En SUNARP puedes pegar una captura del resultado. En La Positiva copia la ficha desde la placa hasta la fecha de vencimiento.</p>
-<p>Si un portal pide intervención, pulsa Ver pestaña y completa la búsqueda allí. En Actividad puedes revisar pausas o fallos. El lector usa Tesseract y PDF.js. <a href="/LICENSE-OCR.txt">Licencia OCR</a> · <a href="/LICENSE-PDF.txt">Licencia PDF</a>.</p></div>
-</dialog></body></html>
+
+<p>Al consultar la vigencia aceptas la política de privacidad de La Positiva. Usa datos autorizados. JOSH no registra ventas.</p><button id="exit">Cerrar sesión</button></dialog></body></html>

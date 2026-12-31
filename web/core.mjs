@@ -36,7 +36,7 @@ export function parseSoat(text,p){
  for(let i=0;i<a.length;i++){
   if(plate(a[i].replace(/^PLACA\s*:?\s*/,''))!==p)continue;
   let block=[];
-  for(const x of a.slice(i+1,i+8)){
+  for(const x of a.slice(i+1,i+14)){
    if(plate(x)||/^(COMPRAR|CONSULTAR OTRA PLACA)$/.test(x))break;
    block.push(x)
   }
@@ -44,8 +44,18 @@ export function parseSoat(text,p){
   if(dates.length!==1)continue;
   let [,state,exp]=dates[0],vence=validDate(exp);
   if(!vence)continue;
-  let desc=block.slice(0,2).filter(v=>words(v)&&!v.includes('SOAT'));
-  records.push({estado:state==='VENCE'?'Vigente':'Vencido',vence,tipo:desc[0]||'',uso:desc[1]||''})
+   const field=rx=>uniq(block.flatMap((line,j)=>{
+     const m=line.match(rx);if(!m)return [];
+     const val=line.slice(m[0].length).trim()||block[j+1]||'';
+     return words(val)&&!/(?:SOAT|COMPRAR|VER DETALL|CONSULTAR|VIGENCIA|^USO$|^CLASE$)/.test(val)?[val]:[]
+   }));
+   const uses=field(/^(?:TIPO DE USO|USO)(?: DEL VEHICULO| VEHICULAR)?(?:\s*:\s*|$)/);
+   const types=field(/^(?:CLASE|TIPO DE VEHICULO)(?: DEL VEHICULO| VEHICULAR)?(?:\s*:\s*|$)/);
+   const desc=block.slice(0,2).filter(v=>words(v)&&!/(SOAT|VER DETALL|MOSTRAR|CONSULTAR|^USO|^CLASE|^TIPO DE)/.test(v));
+   if(uses.length>1||types.length>1)throw Error('La Positiva mostró datos contradictorios.');
+   const uso=uses[0]||(!types.length&&desc.length===2?desc[1]:'');
+   records.push({estado:state==='VENCE'?'Vigente':'Vencido',vence,tipo:types[0]||desc[0]||'',uso})
+
  }
  if(records.length!==1)throw Error('Busca una sola ficha de SOAT con la placa y su fecha de vencimiento.');
  return records[0]

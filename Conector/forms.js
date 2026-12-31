@@ -45,7 +45,7 @@ function acceptForLookup(all,norm,visible,id,clean,sent){
  const approvals=candidates.filter(e=>{
    const linked=(e.getAttribute('aria-labelledby')||'').split(/\s+/).filter(Boolean).map(x=>document.getElementById(x)?.innerText);
    const bound=[...(e.labels||[])].map(l=>l.innerText);
-   const context=norm([...bound,...linked,e.getAttribute('aria-label'),e.closest('label')?.innerText].filter(Boolean).join(' '));
+   const context=norm([...new Set([...bound,...linked,e.getAttribute('aria-label'),e.closest('label')?.innerText].filter(Boolean))].join(' '));
    const local=norm(e.parentElement?.innerText);
    const name=context||((local.length<165&&e.parentElement?.querySelectorAll('input[type=checkbox],[role=checkbox]').length===1)?local:'');
    const required=e.required||e.getAttribute('aria-required')==='true'||/\bOBLIGATORI[OA]\b|\*/.test(name);
@@ -70,7 +70,7 @@ function acceptForLookup(all,norm,visible,id,clean,sent){
 // Keep a bounded edit budget across replacements. A user edit always wins.
 const plateForm={field:null,writes:0,stable:0,invalid:0,editing:false,user:false,autoSent:false,blankSince:null,recovered:false};
 let activeField=null;
-function writeVisiblePlate(box,value,clean){
+async function writeVisiblePlate(box,value,clean){
  const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
  box.focus({preventScroll:true});
  if(box.value||!box.isConnected)return;
@@ -87,6 +87,8 @@ function writeVisiblePlate(box,value,clean){
    }
    for(let i=0;!single&&i<value.length;i++){
      if(!box.isConnected||clean(box.value)!==value.slice(0,i))return;
+     if(i)await wait(75);
+     if(plateForm.user||!box.isConnected||clean(box.value)!==value.slice(0,i))return;
      const key=value[i],attrs={key,bubbles:true,cancelable:true,code:(/\d/.test(key)?'Digit':'Key')+key};
      if(!box.dispatchEvent(new KeyboardEvent('keydown',attrs)))return;
      const data={data:key,inputType:'insertText',bubbles:true,composed:true};
@@ -96,7 +98,12 @@ function writeVisiblePlate(box,value,clean){
      box.dispatchEvent(new InputEvent('input',data));
      box.dispatchEvent(new KeyboardEvent('keyup',attrs));
    }
-   if(box.isConnected)box.dispatchEvent(new Event('change',{bubbles:true}));
+   if(box.isConnected){
+     box.dispatchEvent(new Event('change',{bubbles:true}));
+     box.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',code:'Tab',bubbles:true}));
+     box.blur();
+     box.dispatchEvent(new KeyboardEvent('keyup',{key:'Tab',code:'Tab',bubbles:true}))
+   }
  }finally{
    if(document.activeElement===box)box.blur();
    plateForm.editing=false
@@ -114,7 +121,7 @@ async function portal(k,id,submitted,manual,claim){
  const visible=e=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none';
  const all=q=>[...document.querySelectorAll(q)].filter(visible);
  const text=(document.body.innerText||'').slice(0,32000), normal=norm(text);
- const labels=k==='dni'?['BUSCAR DATOS','BUSCAR POR DNI']:k==='sunarp'?['REALIZAR BUSQUEDA','CONSULTAR','BUSCAR']:['CONSULTAR','CONSULTAR SOAT','CONSULTAR MI SOAT','CONSULTAR PLACA'];
+ const labels=k==='dni'?['BUSCAR DATOS','BUSCAR POR DNI']:k==='sunarp'?['REALIZAR BUSQUEDA','CONSULTAR','BUSCAR']:['CONSULTAR','CONSULTAR SOAT','CONSULTAR MI SOAT','CONSULTAR PLACA','CONSULTAR VIGENCIA','CONSULTAR VIGENCIA DEL SOAT','CONSULTAR MI PLACA','VER VIGENCIA'];
  const isSearch=b=>!!b&&labels.includes(norm(b.innerText||b.value||b.getAttribute('aria-label')).replace(/^[^A-Z0-9]+/,'').replace(/^(?:SEARCH|MANAGE_SEARCH|FIND_IN_PAGE|PERSON_SEARCH)\s+/,''));
  const seen=window.__joshRequested===id;
  const sent=!!submitted||seen;
@@ -136,7 +143,16 @@ async function portal(k,id,submitted,manual,claim){
    const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
    const indexes=lines.map((s,i)=>clean(s.replace(/^placa\s*:?/i,''))===id?i:-1).filter(i=>i>=0);
    if(indexes.length===1){
-      const slice=lines.slice(indexes[0],indexes[0]+9);
+      const slice=lines.slice(indexes[0],indexes[0]+14);
+      const more=all('button,[role=button],summary,a').filter(e=>!e.disabled&&/^(VER DETALLE|VER DETALLES|VER DATOS DEL VEHICULO|VER DATOS DEL SOAT|MOSTRAR DETALLES)$/.test(norm(e.innerText))&&e.getAttribute('aria-expanded')!=='true'&&(!e.href||e.href.split('#')[0]===location.href.split('#')[0]));
+      const before=norm(slice.slice(1).join(' ')).split('TU SOAT')[0];
+      if(!plateForm.expanded&&more.length===1&&(!before.trim()||more[0].getAttribute('aria-expanded')==='false')&&await active()){
+        plateForm.expanded=true;more[0].click();return {state:'readingUsage'}
+      }
+      const signature=slice.join('\n');
+      if(plateForm.result!==signature){plateForm.result=signature;plateForm.since=Date.now();return {state:'readingUsage'}}
+      if(Date.now()-plateForm.since<1600)return {state:'readingUsage'};
+
       if(/TU SOAT (VENCE|VENCIO) EL\s*:?\s*\d{1,2}[./-]\d{1,2}[./-]\d{4}/.test(norm(slice.join(' '))))
         return {state:'text',value:slice.join('\n').slice(0,4000)};
    }
@@ -160,6 +176,7 @@ async function portal(k,id,submitted,manual,claim){
    return {state:'reading'};
  }
  if(sent&&/NO SE ENCONTRO|SIN RESULTADOS|NO SE ENCONTRARON|NO ENCONTRAMOS TU PLACA/.test(normal))return {state:'empty'};
+ if(k==='soat'&&/403 ERROR|REQUEST COULD NOT BE SATISFIED|ACCESO DENEGADO/.test(normal))return {state:'denied'};
  if(k==='soat'&&!manual){
    const decision=acceptForLookup(all,norm,visible,id,clean,sent);
    if(decision)return {state:decision};
@@ -210,12 +227,12 @@ async function portal(k,id,submitted,manual,claim){
      f.field=box;f.stable=f.invalid=0;
      return {state:'loading'}
    }
-   if(manual||f.user)return {state:'review'};
+   if((manual||f.user)&&clean(box.value)!==id)return {state:'review'};
    if(!box.value.trim()){
      f.stable=f.invalid=0;
      if(f.writes>=3)return {state:'unretained'};
      f.writes++;
-     writeVisiblePlate(box,id,clean);
+     box.click();await writeVisiblePlate(box,id,clean);
      return {state:f.writes===1?'entering':'recovering'}
    }
    if(clean(box.value)!==id)return {state:'review'};
@@ -243,7 +260,7 @@ async function portal(k,id,submitted,manual,claim){
  }
  if(clean(box.value)!==id)return {state:'review'};
  if(manual)return {state:'manual'};
- const buttons=all('button,[role=button],input[type=submit]').filter(isSearch);
+ const buttons=all(k==='soat'?'button,[role=button],input[type=submit],input[type=button],a':'button,[role=button],input[type=submit]').filter(isSearch);
  const willing=buttons.filter(b=>!b.disabled&&b.getAttribute('aria-disabled')!=='true'&&!b.matches(':disabled')&&getComputedStyle(b).pointerEvents!=='none');
  const human=/VERIFICA QUE ERES HUMANO|NO SOY UN ROBOT|VERIFICA QUE NO ERES UN ROBOT|COMPLETA EL CAPTCHA/.test(normal);
  // SUNARP only observes the public search button. Even when enabled, pressing
@@ -418,9 +435,11 @@ async function portal(k,id,submitted,manual,claim){
    switch(answer.state){
      case 'text':await send({text:answer.value});return;
      case 'image':await send({img:answer.value});return;
+     case 'denied':await send({error:'La Positiva denegó la consulta de vigencia. Reintenta después.'});return;
      case 'empty':await send({code:'empty',error:'No hubo resultados en el portal.'});return;
      case 'invalid':await send({code:'empty',error:'La Positiva rechazó el formato de la placa. Revisa el dato.'});return;
      case 'blockedImage':await send({code:'cancel',error:'El navegador no permitió leer la ficha. Puedes importar una captura de SUNARP.'});return;
+     case 'readingUsage':await notice('Leyendo vigencia y uso del vehículo.');break;
      case 'reading':await notice('Esperando que se cargue la imagen del vehículo…');break;
      case 'filled':await notice(key==='dni'?'DNI completado.':'Placa completada.');break;
      case 'entering':await notice('Ingresando la placa en La Positiva…');break;

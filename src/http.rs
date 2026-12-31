@@ -63,6 +63,7 @@ pub fn asset(path: &str) -> Response {
     const BIN: &str = "application/octet-stream";
     match path {
         "/" => include_web!("index.html", "text/html; charset=utf-8"),
+        "/truck.png" => include_web!("truck.png", "image/png"),
         "/mark.svg" => include_web!("mark.svg", "image/svg+xml"),
         "/styles.css" => include_web!("styles.css", "text/css; charset=utf-8"),
         "/core.mjs" => include_web!("core.mjs", JS),
