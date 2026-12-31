@@ -1,0 +1,324 @@
+{
+ "BAJAJ:REAUTORIKSHA": {
+  "clase": "MOTOTAXI",
+  "uso": "URBANO"
+ },
+ "DAEWOO:TICO": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR",
+  "asientos": "5"
+ },
+ "TOYOTA:HILUX": {
+  "uso": "CARGA",
+  "asientos": "5"
+ },
+ "BAJAJ:REAUTORIKSHATORITO": {
+  "clase": "MOTOTAXI",
+  "uso": "URBANO"
+ },
+ "TOYOTA:YARIS": {
+  "clase": "AUTOMÓVIL",
+  "asientos": "5"
+ },
+ "DAEWOO:MATIZ": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR",
+  "asientos": "5"
+ },
+ "TOYOTA:COROLLA": {
+  "uso": "PARTICULAR",
+  "asientos": "5"
+ },
+ "HYUNDAI:EON": {
+  "clase": "AUTOMÓVIL"
+ },
+ "CHEVROLET:SPARK": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "HYUNDAI:GRANDI10": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR",
+  "asientos": "5"
+ },
+ "BAJAJ:REAUTORIKSHAREAUTORIKSHAT": {
+  "clase": "MOTOTAXI",
+  "uso": "URBANO"
+ },
+ "TOYOTA:CALDINA": {
+  "clase": "CAMIONETA STATION WAGON",
+  "uso": "PARTICULAR"
+ },
+ "SUZUKI:ALTO": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "KIA:PICANTO": {
+  "clase": "AUTOMÓVIL",
+  "asientos": "5"
+ },
+ "DAEWOO:TICOSL": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "TOYOTA:TERCEL": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "KIA:RIO": {
+  "clase": "AUTOMÓVIL"
+ },
+ "BAJAJ:REAUTORISKHATORITO4TR": {
+  "clase": "MOTOTAXI",
+  "uso": "URBANO"
+ },
+ "CHEVROLET:SPARKLITE": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "BAJAJ:PULSAR": {
+  "uso": "PARTICULAR"
+ },
+ "BAJAJ:REAUTORISKHATORITO2TR": {
+  "clase": "MOTOTAXI",
+  "uso": "URBANO"
+ },
+ "CHEVROLET:CAPTIVA": {
+  "uso": "PARTICULAR"
+ },
+ "TOYOTA:CORONA": {
+  "uso": "PARTICULAR"
+ },
+ "HYUNDAI:SANTAFE": {
+  "uso": "PARTICULAR"
+ },
+ "BAJAJ:REAUTORIKSHATORITO4TR": {
+  "clase": "MOTOTAXI",
+  "uso": "URBANO"
+ },
+ "BAJAJ:REAUTORIKSHAT": {
+  "clase": "MOTOTAXI",
+  "uso": "URBANO"
+ },
+ "CHEVROLET:SAIL": {
+  "clase": "AUTOMÓVIL"
+ },
+ "BAJAJ:PULSAR125NS": {
+  "uso": "PARTICULAR"
+ },
+ "HONDA:NAVI": {
+  "clase": "VEHÍCULO MENOR",
+  "uso": "PARTICULAR",
+  "asientos": "2"
+ },
+ "BAJAJ:DISCOVER": {
+  "uso": "PARTICULAR"
+ },
+ "HYUNDAI:ACCENT": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "NISSAN:SUNNY": {
+  "uso": "PARTICULAR"
+ },
+ "FORD:RANGER": {
+  "uso": "CARGA"
+ },
+ "DAEWOO:TICOPM": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "HYUNDAI:NEWTUCSON": {
+  "uso": "PARTICULAR"
+ },
+ "TOYOTA:COROLLADX": {
+  "uso": "PARTICULAR"
+ },
+ "NISSAN:SENTRA": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "NISSAN:ADVAN": {
+  "uso": "PARTICULAR"
+ },
+ "CHEVROLET:AVEO": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "BAJAJ:PULSAR200NSFI": {
+  "uso": "PARTICULAR"
+ },
+ "TOYOTA:RAV4": {
+  "uso": "PARTICULAR"
+ },
+ "HYUNDAI:H1MBUS": {
+  "uso": "PARTICULAR"
+ },
+ "CHEVROLET:SPARKSPARKLITE": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "NISSAN:AD": {
+  "clase": "CAMIONETA STATION WAGON"
+ },
+ "TOYOTA:SPRINTERDX": {
+  "clase": "CAMIONETA STATION WAGON"
+ },
+ "KIA:SOLUTO": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "DAEWOO:TICOSX": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "TOYOTA:COROLLATERCEL": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "TOYOTA:VITZ": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "WANXIN:WX200GY8E": {
+  "clase": "VEHÍCULO MENOR",
+  "uso": "PARTICULAR"
+ },
+ "NISSAN:FRONTIER": {
+  "uso": "CARGA",
+  "asientos": "5"
+ },
+ "CHEVROLET:SPARKGT": {
+  "clase": "AUTOMÓVIL"
+ },
+ "HYUNDAI:ELANTRA": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "HYUNDAI:ATOS": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "JCH:JCH": {
+  "clase": "MOTOCICLETA"
+ },
+ "BAJAJ:REAUTORIKSHATORITO2TR": {
+  "clase": "MOTOTAXI",
+  "uso": "URBANO"
+ },
+ "BAJAJ:REAUTORIKSHATORITO2T": {
+  "clase": "MOTOTAXI",
+  "uso": "URBANO"
+ },
+ "NISSAN:ADDX": {
+  "uso": "PARTICULAR"
+ },
+ "HYUNDAI:TUCSON": {
+  "clase": "CAMIONETA RURAL HASTA 9 ASIENTOS",
+  "uso": "PARTICULAR"
+ },
+ "CHEVROLET:CRUZE": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "TOYOTA:TERCELSTD": {
+  "clase": "AUTOMÓVIL"
+ },
+ "SSENDA:GOL125": {
+  "uso": "PARTICULAR"
+ },
+ "JAC:REFINE": {
+  "uso": "PARTICULAR"
+ },
+ "HYUNDAI:I20": {
+  "uso": "PARTICULAR"
+ },
+ "WANXIN:COBRA": {
+  "uso": "PARTICULAR"
+ },
+ "ZONGSHEN:ZMAX": {
+  "clase": "VEHÍCULO MENOR",
+  "uso": "PARTICULAR"
+ },
+ "NISSAN:PULSAR": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "HYUNDAI:VENUE": {
+  "uso": "PARTICULAR"
+ },
+ "NISSAN:VERSA": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "TOYOTA:SPRINTER": {
+  "clase": "CAMIONETA STATION WAGON"
+ },
+ "DAEWOO:TICOTICOSL": {
+  "clase": "AUTOMÓVIL"
+ },
+ "TOYOTA:AGYA": {
+  "clase": "AUTOMÓVIL"
+ },
+ "NISSAN:BAYAL": {
+  "clase": "AUTOMÓVIL"
+ },
+ "CHANGAN:X7PLUS": {
+  "clase": "CAMIONETA RURAL HASTA 9 ASIENTOS",
+  "uso": "PARTICULAR"
+ },
+ "CHEVROLET:SPARKSEDAN": {
+  "clase": "AUTOMÓVIL"
+ },
+ "NISSAN:ADVE": {
+  "clase": "CAMIONETA STATION WAGON"
+ },
+ "TOYOTA:CALDINAUL": {
+  "clase": "CAMIONETA STATION WAGON"
+ },
+ "DAEWOO:MATIZS": {
+  "clase": "AUTOMÓVIL"
+ },
+ "TOYOTA:TERCEL13XL": {
+  "clase": "AUTOMÓVIL"
+ },
+ "WANXIN:WX250ZH8B": {
+  "clase": "FURGONETA"
+ },
+ "TOYOTA:COROLLAFIELDER": {
+  "clase": "CAMIONETA STATION WAGON"
+ },
+ "WANXIN:K9300": {
+  "clase": "FURGONETA"
+ },
+ "KIA:CERATO": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "BAJAJ:AUTORIKSHA": {
+  "clase": "MOTOTAXI"
+ },
+ "CHERY:QQ": {
+  "clase": "AUTOMÓVIL",
+  "uso": "PARTICULAR"
+ },
+ "NISSAN:WINGROAD": {
+  "clase": "CAMIONETA STATION WAGON",
+  "uso": "PARTICULAR"
+ },
+ "RENAULT:OROCH": {
+  "clase": "PICK UP DOBLE CABINA",
+  "uso": "CARGA"
+ },
+ "YAMAHA:YB125": {
+  "clase": "VEHÍCULO MENOR",
+  "uso": "PARTICULAR"
+ },
+ "HONDA:CB100": {
+  "clase": "VEHÍCULO MENOR",
+  "uso": "PARTICULAR"
+ },
+ "DONGFENG:DF": {
+  "clase": "VOLQUETE > 12 TON"
+ }
+}

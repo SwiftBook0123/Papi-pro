@@ -1,3 +1,4 @@
+import {quoteFields} from './core.mjs';
 import {vendors,runApis,summary,balance,fallbackActive} from './providers.mjs';
 import {plate,dni,parseSoat,vehicle,elDni,norm,brokerData,excelHTML,copyRows,provider,compare,training,historyFor,classify,statusDate,dateKey,todayPE,supplement} from './core.mjs';
 import {stopOCR,loadFile} from './documents.mjs';
@@ -63,7 +64,15 @@ async function requestTabs(id,keys){
  let plan;
  if(auto.includes('broker')){
    const v=compare(state.data.sunarp,edited()).combined;
-   try{plan=await localRequest('/positiva',JSON.stringify({placa:state.p}));plan.fields={serie:v.serie,marca:v.marca,modelo:v.modelo,anio:v.anio,asientos:v.asientos||(state.data.soat?.serie===v.serie?state.data.soat.asientos:null),clase:$('vehicleClass').value.trim(),uso:$('vehicleUse').value.trim()||state.data.soat?.uso,zona:$('vehicleZone').value.trim()}}
+   try{
+     plan=await localRequest('/positiva',JSON.stringify({placa:state.p,marca:v.marca,modelo:v.modelo}));
+     if(id!==state.id||!state.pending.has('broker'))return;
+     plan.fields=quoteFields(v,state.data.soat,plan,{
+       clase:$('vehicleClass').value.trim(),uso:$('vehicleUse').value.trim(),zona:$('vehicleZone').value.trim()
+     });
+     if(!plan.fields.uso){settle('broker',null,'Falta el uso del vehículo. Completa Uso en Datos del vehículo.');return}
+     state.quoted=plan.fields
+   }
    catch{if(id===state.id)settle('broker',null,'Revisa placa, serie, DNI y versión del servidor de JOSH.');return}
    if(id!==state.id||!state.pending.has('broker'))return
  }
@@ -75,7 +84,8 @@ window.addEventListener('pagehide',()=>{if(state?.pending.size)stop()});
 function clearCase(){
  if(state)bridge({action:'cancel',id:state.id});
  clearTimeout(timer);controller?.abort();
- for(const k of ['vehicleClass','vehicleUse','vehicleZone'])$(k).value='';
+ for(const k of ['vehicleClass','vehicleUse'])$(k).value='';
+ $('vehicleZone').value='ICA';
  state={p:'',caseId:crypto.randomUUID(),id:crypto.randomUUID(),doc:'',data:{},statuses:{},manual:new Set(),pending:new Set(),amount:''};
 
  $('details').open=false;message('');draw()
@@ -185,7 +195,7 @@ function draw(){
  if(v.asientos&&broker.seats&&v.asientos!==broker.seats)conflicts.push('asientos');
  if(v.serie&&s.serie&&s.serie!==v.serie)conflicts.push('serie');
  if(s.asientos&&((v.asientos&&v.asientos!==s.asientos)||(broker.seats&&broker.seats!==s.asientos)))conflicts.push('asientos');
- const confirmedSeats=v.asientos||broker.seats||(v.serie&&v.serie===s.serie?s.asientos:'');
+ const confirmedSeats=broker.seats||state.quoted?.asientos||v.asientos||(v.serie&&v.serie===s.serie?s.asientos:'');
  const now=s.inicio&&dateKey(s.inicio)>todayPE()?'Revisar':statusDate(s.estado,s.vence);
  const review=data.sunarp?.revisionVin;
  $('vinBox').hidden=!review;
@@ -212,7 +222,7 @@ function draw(){
  $('verified').classList.toggle('checked',done);
  $('vehicle').textContent=[[v.marca,v.modelo].filter(Boolean).join(' '),v.anio].filter(Boolean).join(' · ');
  $('fields').replaceChildren();
- for(const [k,x] of Object.entries({'Placa':p,'Contratante':d.nombre,'Chasis':v.serie,'Año':v.anio,'Asientos':confirmedSeats,'Clase':broker.clase||s.tipo,'Uso':broker.uso||s.uso,'Zona':broker.zona,'Vencimiento anterior':s.vence})){
+ for(const [k,x] of Object.entries({'Placa':p,'Contratante':d.nombre,'Chasis':v.serie,'Año':v.anio,'Asientos':confirmedSeats,'Clase':broker.clase||state.quoted?.clase||s.tipo,'Uso':broker.uso||state.quoted?.uso||s.uso,'Zona':broker.zona||state.quoted?.zona,'Vencimiento anterior':s.vence})){
    if(x)$('fields').append(make('dt',k),make('dd',x))
  }
  $('focus').hidden=!state.manual.size||pending.has('broker');
@@ -222,7 +232,7 @@ function draw(){
  showRenewal();
  if(state.autorun&&!busy&&!review){
    state.autorun=false;
-   if(valid&&(usage||$('vehicleUse').value.trim())&&connected){
+   if(valid&&connected){
      const current=state;queueMicrotask(()=>{if(current===state&&!state.pending.size&&!state.amount)launch(['broker'])})
    }else if(!conflicts.length&&now!=='Revisar'&&!$('message').textContent)message('Faltan datos para la cotización. Intenta de nuevo.',true)
  }
@@ -253,7 +263,7 @@ function settle(k,data,error,source,code){
  s.manual.delete(k);
  if(k==='broker'){
 
-  s.sale=data||{};s.amount=data?.amount||'';clearTimeout(timer);message(error||'',!!error)
+  s.sale=data||{};s.amount=data?.amount||'';clearTimeout(timer);message(error||(s.amount?'Cotización abierta en La Positiva para posible emisión.':''),!!error)
  }else{
   if(data)s.data[k]=data;
   const missing=partial||(k==='soat'&&data&&(!data.tipo||!data.uso));
@@ -326,7 +336,7 @@ window.addEventListener('message',async e=>{
  if(e.origin!==location.origin||e.source!==window||e.data?.bridge!=='josh-res')return;
  const {action,id,key,progress,error,text,img}=e.data;
  if(action==='disconnected'){connected=false;if(mode==='bridge')mode='manual';method();if(state.pending.size)stop();message('Recarga JOSH para volver a conectar el navegador.',true);return}
- if(action==='connected'){if(e.data.version!=='3.5.0'){message('Actualiza el conector a la versión 3.5.0 y recarga esta página.',true);return}connected=true;if(!explicit)mode='bridge';method();draw();return}
+ if(action==='connected'){if(e.data.version!=='3.6.0'){message('Actualiza el conector a la versión 3.6.0 y recarga esta página.',true);return}connected=true;if(!explicit)mode='bridge';method();draw();return}
  if(state.id!==id||!state.pending.has(key))return;
  function notify(v){
   if(state.id!==id||!state.pending.has(key))return;
@@ -467,3 +477,4 @@ try{
  if(cfg.llami&&cfg.json)adopt(cfg);
  draw()
 }catch{message('No se pudo iniciar la sesión. Recarga esta página.',true)}
+

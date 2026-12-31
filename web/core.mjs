@@ -361,3 +361,14 @@ export function expired(index,p,today=todayPE()){
  const r=index.get(p);
  if(r&&!r.ambiguous&&r.fin.replaceAll('-','')<today)return r;
 }
+
+export function quoteFields(v,soat,plan,input){
+ const d=plan.defaults||{};
+ const known=v.asientos||(soat?.serie===v.serie?soat?.asientos:null);
+ const clase={'PICK UP DOBLE CABINA':'Cmta. Pick Up/Doble Cabina','CAMIONETA RURAL HASTA 9 ASIENTOS':'Camioneta Rural hasta 9 Astos'}[d.clase]||d.clase;
+ return {serie:v.serie,marca:v.marca,modelo:v.modelo,anio:v.anio,
+   asientos:d.autoriksha?'4':known||d.asientos||null,
+   clase:input.clase||(d.autoriksha?'Mototaxi':soat?.tipo?'':clase)||'',
+   uso:d.autoriksha?'Urbano':input.uso||soat?.uso||d.uso,
+   zona:input.zona||plan.zona||'ICA'}
+}

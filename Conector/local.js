@@ -1,6 +1,6 @@
 if(location.origin==='__ORIGIN__' && location.pathname==='/' &&
-   document.querySelector('meta[name=josh-soat][content="3.5.0"]')){
- const emit=data=>window.postMessage({bridge:'josh-res',version:'3.5.0',...data},location.origin);
+   document.querySelector('meta[name=josh-soat][content="3.6.0"]')){
+ const emit=data=>window.postMessage({bridge:'josh-res',version:'3.6.0',...data},location.origin);
  window.addEventListener('message',event=>{
    if(event.source!==window||event.origin!==location.origin||event.data?.bridge!=='josh-req')return;
    const {action,id,keys,placa,dni,key,plan,caseId}=event.data;
@@ -17,3 +17,4 @@ if(location.origin==='__ORIGIN__' && location.pathname==='/' &&
  });
  emit({action:'connected'});
 }
+

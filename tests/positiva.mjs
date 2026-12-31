@@ -25,7 +25,7 @@ for(const existing of [true,false])test('Cotización con aviso '+existing,async(
 });
 test('Bloquea serie distinta',async()=>assert.deepEqual((await run(true)).clicks,['VENDER SOAT INDIVIDUAL','BUSCAR','NUEVO']));
 
-test('Reinicia solo con importe aceptado',async()=>assert.deepEqual((await run(false,true,true)).clicks.slice(-2),['NUEVA COTIZACION','CONFIRMAR']));
+test('Con precio aceptado deja la cotización abierta',async()=>assert.deepEqual((await run(false,true,true)).clicks,['VENDER SOAT INDIVIDUAL','BUSCAR','NUEVO','CONTINUAR','CONTINUAR']));
 
 async function editVehicle(mode){
  let time=0,editing=false,log=[];
@@ -89,4 +89,18 @@ test('Vigencia: completa la placa, consulta una vez y abre el detalle sin pulsar
  await vm.runInNewContext(source,{location:new URL('https://comprar.lapositiva.com.pe/consulta_soat/'),document:doc,window:{},HTMLInputElement:E,InputEvent:Event,KeyboardEvent:Event,Event,getComputedStyle:()=>({}),Date:{now:()=>now},setTimeout:(f,n)=>{now+=n;f()},chrome:{runtime:{sendMessage:async m=>m.action==='job'?job:m.action==='submitted'?true:events.push(m)}}});
  assert.deepEqual(clicks,['placa','Consultar','Ver detalles']);
  assert.equal(parseSoat(events.at(-1).text,'A1B123').uso,'CARGA')
+});
+
+import {quoteFields} from '../web/core.mjs';
+test('Autoriksha, ICA y zona solicitada',()=>{
+ const plan={defaults:{autoriksha:true}};
+ const f=quoteFields({asientos:'3'},{uso:'Particular'},plan,{uso:'Particular'});
+ assert.deepEqual([f.clase,f.uso,f.asientos,f.zona],['Mototaxi','Urbano','4','ICA']);
+ assert.equal(quoteFields({},null,plan,{zona:'LIMA'}).zona,'LIMA')
+});
+test('Las frecuencias solo completan los campos sin datos',()=>{
+ const plan={defaults:{asientos:'5',uso:'Particular',clase:'Automovil'}};
+ assert.equal(quoteFields({},null,plan,{}).asientos,'5');
+ const f=quoteFields({asientos:'7'},{uso:'Taxi'},plan,{});
+ assert.deepEqual([f.asientos,f.uso],['7','Taxi'])
 });

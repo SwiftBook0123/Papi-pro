@@ -1,5 +1,5 @@
 <!doctype html><html lang="es-PE"><head>
-<meta charset="utf-8"><meta name="josh-soat" content="3.5.0">
+<meta charset="utf-8"><meta name="josh-soat" content="3.6.0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JOSH • Consultas SOAT</title><link rel="stylesheet" href="/styles.css"><link rel="icon" href="/mark.svg"><script type="module" src="/ui.mjs"></script>
 </head><body>
@@ -11,7 +11,7 @@
 <label class="glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l2.5-5h13l2.5 5v7H3z M3 11h18M6 14h2m8 0h2M5 18v2m14-2v2"/></svg><span>Placa<input id="plate" aria-label="Placa" maxlength="7" required placeholder="ABC-123" spellcheck="false"></span></label>
 <label class="glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2z M10 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 16q3-6 6 0m3-7h5m-5 4h5"/></svg><span>DNI del contratante<input id="dni" aria-label="DNI del contratante" maxlength="8" inputmode="numeric" required pattern="[0-9]{8}" placeholder="8 dígitos"></span></label>
 <button id="search" class="glass" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"/></svg>Cotizar SOAT</button><button type="button" id="cancel" class="glass" hidden>Detener</button></form><button hidden type="button" class="glass" id="renew"></button>
-<div id="message" role="status"></div><div id="setup" hidden><a download href="/Conector.zip">Descargar conector 3.5.0</a> <button id="configure">Ver pasos</button></div>
+<div id="message" role="status"></div><div id="setup" hidden><a download href="/Conector.zip">Descargar conector 3.6.0</a> <button id="configure">Ver pasos</button></div>
 <div id="actions"><button id="focus" hidden>Ver pestaña</button><button id="brokerFocus" hidden>Ver La Positiva</button></div>
 <div id="vinBox" class="warning" hidden>
  <strong>Comprueba el VIN en la imagen de SUNARP</strong>
@@ -23,7 +23,7 @@
 <p class="warning" id="conflict" hidden></p>
 <section class="result glass"><div><h2>La Positiva</h2><p>Precio del SOAT</p><strong id="price" aria-live="polite">S/ —</strong><div id="validity"></div></div><img src="/truck.png" alt=""></section>
 <details class="glass" id="details"><summary><span id="verified">Datos del vehículo</span><span id="vehicle"></span></summary>
-<section hidden id="past"><p id="previous"></p><div class="override" id="pastFields"></div></section><dl id="fields"></dl><div class="override"><label>Clase<input id="vehicleClass" maxlength="80" placeholder="Según ficha"></label><label>Uso<input id="vehicleUse" maxlength="80" placeholder="Según SOAT"></label><label>Zona de circulación<input id="vehicleZone" maxlength="80" placeholder="Según La Positiva"></label></div><small>Completa solo los cambios confirmados con el cliente.</small></details>
+<section hidden id="past"><p id="previous"></p><div class="override" id="pastFields"></div></section><dl id="fields"></dl><div class="override"><label>Clase<input id="vehicleClass" maxlength="80" placeholder="Según ficha"></label><label>Uso<input id="vehicleUse" maxlength="80" placeholder="Según SOAT"></label><label>Zona de circulación<input id="vehicleZone" maxlength="80" value="ICA" placeholder="ICA"></label></div><small>Completa solo los cambios confirmados con el cliente.</small></details>
 <button id="reset" class="glass">＋ Nueva cotización</button></main>
 <dialog id="modal" class="glass"><div class="title"><h2>Configuración</h2><button aria-label="Cerrar" id="close">×</button></div>
 <div id="settings">

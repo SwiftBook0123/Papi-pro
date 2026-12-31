@@ -373,18 +373,8 @@ async function portal(k,id,submitted,manual,claim){
       const via=only(options.filter(x=>['MENSAJE DE TEXTO','CORREO ELECTRONICO','WHATSAPP'].includes(x)));
       const chosen=(payment?'\nForma de pago: '+payment:'')+(via&&payment==='CANALES DIGITALES'?'\nEnviar link por: '+via:'');
       const pair=dates.length===2&&/INICIO DE VIGENCIA/.test(n)&&/FIN DE VIGENCIA/.test(n)?'\nInicio de vigencia: '+dates[0]+'\nFin de vigencia: '+dates[1]:'';
-      const accepted=await send({text:visible+pair+chosen});
-      if(accepted!==true||location.pathname!=='/ColocacionSeguros/SOATIndividualPlacement'||document.body.innerText!==t)return;
-      const next=button(['NUEVA COTIZACION']);
-      if(!next)return;
-      next.click();
-      for(let attempt=0;attempt<20;attempt++){
-        await wait(250);
-        const dialog=norm(document.body.innerText);
-        if(!dialog.includes('CANCELAR PROCESO'))continue;
-        if(!dialog.includes('ESTAS SEGURO QUE DESEAS CANCELAR TU PROCESO ACTUAL')||!dialog.includes('PERDERAS TU PROGRESO'))return;
-        button(['CONFIRMAR'])?.click();return
-      }
+      await send({text:visible+pair+chosen});
+      // Mantener el precio y el formulario para una posible emisión manual.
       return
     }
     const plan=job.plan,path=location.pathname;
@@ -482,3 +472,4 @@ async function portal(k,id,submitted,manual,claim){
   await send({code:'cancel',error:'Se agotó la espera. Reintenta esta fuente.'})
  }catch{await send({error:'No se pudo leer el resultado. Revisa la pestaña o importa la ficha.'}).catch(()=>{})}
 })().catch(()=>{});
+

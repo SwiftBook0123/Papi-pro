@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "JOSH SOAT · Render",
   "description": "Conecta una consulta web con los formularios visibles. No gestiona contraseñas ni emite pólizas.",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "permissions": [
     "storage"
   ],
@@ -31,3 +31,4 @@
     }
   ]
 }
+
