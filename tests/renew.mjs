@@ -1,0 +1,10 @@
+import {renewalIndex,expired} from '../web/core.mjs';
+import assert from 'node:assert/strict';
+const r={placa:'ABC123',fin:'2025-01-02',inicio:'2024-01-02',poliza:'1',nombre:'Prueba',serie:'TEST123',clase:'Auto',uso:'Particular',marca:'',modelo:'',anio:'',asientos:'',dni:''};
+const m=renewalIndex([r]);
+assert.equal(expired(m,r.placa,'20250102'),undefined);
+assert.equal(expired(m,r.placa,'20250103'),r);
+assert.equal(expired(m,'AAA123','20250103'),undefined);
+assert.equal(expired(renewalIndex([{...r,fin:'2026-01-02'},r]),r.placa,'20250103'),undefined);
+assert.equal(expired(renewalIndex([r,{...r,poliza:'2'}]),r.placa,'20250103'),undefined);
+assert.throws(()=>renewalIndex([{...r,fin:'2025-02-30'}]));

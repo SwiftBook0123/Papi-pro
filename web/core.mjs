@@ -346,3 +346,18 @@ export function excelHTML(rows){
  const text=copyRows(rows,'excel');
  return '<table><tr>'+text.split('\t').map(v=>'<td style="mso-number-format:\'\\@\'">'+v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</td>').join('')+'</tr></table>'
 }
+export function renewalIndex(rows){
+ if(!Array.isArray(rows)||!rows.length)throw Error('Base vacía');
+ const index=new Map();
+ for(const row of rows){
+  if(!row||!['placa','fin','inicio','poliza','nombre','serie','clase','uso'].every(k=>typeof row[k]==='string'&&row[k].trim())||!/^([A-Z0-9]{6,7})$/.test(row.placa)||![row.inicio,row.fin].every(x=>/^\d{4}-\d\d-\d\d$/.test(x)&&new Date(x).toISOString().slice(0,10)===x)||row.fin<=row.inicio||!['marca','modelo','anio','asientos','dni'].every(k=>typeof row[k]==='string')||row.dni&&!/^\d{8}$/.test(row.dni))throw Error('Base inválida');
+  const old=index.get(row.placa);
+  if(!old||old.fin<row.fin)index.set(row.placa,row);
+  else if(old.fin===row.fin&&JSON.stringify(old)!==JSON.stringify(row))index.set(row.placa,{...old,ambiguous:true});
+ }
+ return index
+}
+export function expired(index,p,today=todayPE()){
+ const r=index.get(p);
+ if(r&&!r.ambiguous&&r.fin.replaceAll('-','')<today)return r;
+}

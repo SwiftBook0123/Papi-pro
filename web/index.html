@@ -10,7 +10,7 @@
 <form id="form" autocomplete="off">
 <label class="glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l2.5-5h13l2.5 5v7H3z M3 11h18M6 14h2m8 0h2M5 18v2m14-2v2"/></svg><span>Placa<input id="plate" aria-label="Placa" maxlength="7" required placeholder="ABC-123" spellcheck="false"></span></label>
 <label class="glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2z M10 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 16q3-6 6 0m3-7h5m-5 4h5"/></svg><span>DNI del contratante<input id="dni" aria-label="DNI del contratante" maxlength="8" inputmode="numeric" required pattern="[0-9]{8}" placeholder="8 dígitos"></span></label>
-<button id="search" class="glass" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"/></svg>Cotizar SOAT</button><button type="button" id="cancel" class="glass" hidden>Detener</button></form>
+<button id="search" class="glass" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"/></svg>Cotizar SOAT</button><button type="button" id="cancel" class="glass" hidden>Detener</button></form><button hidden type="button" class="glass" id="renew"></button>
 <div id="message" role="status"></div><div id="setup" hidden><a download href="/Conector.zip">Descargar conector 3.5.0</a> <button id="configure">Ver pasos</button></div>
 <div id="actions"><button id="focus" hidden>Ver pestaña</button><button id="brokerFocus" hidden>Ver La Positiva</button></div>
 <div id="vinBox" class="warning" hidden>
@@ -23,7 +23,7 @@
 <p class="warning" id="conflict" hidden></p>
 <section class="result glass"><div><h2>La Positiva</h2><p>Precio del SOAT</p><strong id="price" aria-live="polite">S/ —</strong><div id="validity"></div></div><img src="/truck.png" alt=""></section>
 <details class="glass" id="details"><summary><span id="verified">Datos del vehículo</span><span id="vehicle"></span></summary>
-<dl id="fields"></dl><div class="override"><label>Clase<input id="vehicleClass" maxlength="80" placeholder="Según ficha"></label><label>Uso<input id="vehicleUse" maxlength="80" placeholder="Según SOAT"></label><label>Zona de circulación<input id="vehicleZone" maxlength="80" placeholder="Según La Positiva"></label></div><small>Completa solo los cambios confirmados con el cliente.</small></details>
+<section hidden id="past"><p id="previous"></p><div class="override" id="pastFields"></div></section><dl id="fields"></dl><div class="override"><label>Clase<input id="vehicleClass" maxlength="80" placeholder="Según ficha"></label><label>Uso<input id="vehicleUse" maxlength="80" placeholder="Según SOAT"></label><label>Zona de circulación<input id="vehicleZone" maxlength="80" placeholder="Según La Positiva"></label></div><small>Completa solo los cambios confirmados con el cliente.</small></details>
 <button id="reset" class="glass">＋ Nueva cotización</button></main>
 <dialog id="modal" class="glass"><div class="title"><h2>Configuración</h2><button aria-label="Cerrar" id="close">×</button></div>
 <div id="settings">
@@ -55,7 +55,7 @@
 </div>
 <div id="methodInfo" hidden></div>
 <div class="linkState"><i id="linkLight"></i><div><b id="bridgeState"></b><p id="bridgeHelp"></p></div></div>
-<details id="how"><summary>Cómo activar el conector</summary>
+<details><summary>Renovaciones locales</summary><p id="baseStatus"></p><label>Reemplazar base con archivo JSON<input id="baseFile" type="file" accept=".json"></label><button id="removeBase" type="button">Borrar base local</button></details><details id="how"><summary>Cómo activar el conector</summary>
 <ol class="setupList"><li><a href="/Conector.zip" download>Descarga el conector</a> y extrae el ZIP en una carpeta que quieras conservar.</li>
 <li>Abre <b>chrome://extensions</b> o <b>edge://extensions</b>. Activa el modo de desarrollador.</li>
 <li>Elige <b>Cargar descomprimida</b> y selecciona la carpeta <b>Conector</b>. Desactiva el conector anterior antes de cargar esta versión.</li>

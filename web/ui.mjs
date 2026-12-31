@@ -62,7 +62,7 @@ async function requestTabs(id,keys){
  const auto=allowed.filter(k=>k&&state.pending.has(k));
  let plan;
  if(auto.includes('broker')){
-   const v=compare(state.data.sunarp,{}).combined;
+   const v=compare(state.data.sunarp,edited()).combined;
    try{plan=await localRequest('/positiva',JSON.stringify({placa:state.p}));plan.fields={serie:v.serie,marca:v.marca,modelo:v.modelo,anio:v.anio,asientos:v.asientos||(state.data.soat?.serie===v.serie?state.data.soat.asientos:null),clase:$('vehicleClass').value.trim(),uso:$('vehicleUse').value.trim()||state.data.soat?.uso,zona:$('vehicleZone').value.trim()}}
    catch{if(id===state.id)settle('broker',null,'Revisa placa, serie, DNI y versión del servidor de JOSH.');return}
    if(id!==state.id||!state.pending.has('broker'))return
@@ -178,7 +178,7 @@ $('saveMode').onclick=async()=>{
 };
 function draw(){
  const {p,doc,data,pending,statuses}=state;
- const hist={};
+ const hist=edited();
  const {combined:v,conflicts,fromFile}=compare(data.sunarp,hist);
  const s=data.soat||{},d=data.dni||{},usage=s.uso;
  const broker=state.sale||{};
@@ -219,9 +219,10 @@ function draw(){
  $('brokerFocus').hidden=!pending.has('broker');
  $('search').hidden=busy;$('search').disabled=!session||done;$('cancel').hidden=!busy;
  for(const k of ['vinValue','confirmVin','mode','plate','dni','vehicleClass','vehicleUse','vehicleZone'])$(k).disabled=busy||done&&k.startsWith('vehicle');
+ showRenewal();
  if(state.autorun&&!busy&&!review){
    state.autorun=false;
-   if(valid&&usage&&connected){
+   if(valid&&(usage||$('vehicleUse').value.trim())&&connected){
      const current=state;queueMicrotask(()=>{if(current===state&&!state.pending.size&&!state.amount)launch(['broker'])})
    }else if(!conflicts.length&&now!=='Revisar'&&!$('message').textContent)message('Faltan datos para la cotización. Intenta de nuevo.',true)
  }
@@ -377,12 +378,16 @@ $('form').onsubmit=e=>{
  if(!session||state.pending.size||state.amount)return;
  if(!connected){openMode();return}
  if(!initialize())return;
- state.autorun=true;launch(['sunarp','soat','dni'])
+ if(state.previous){
+   const e=edited();
+   if(!e.serie||e.asientos&&!/^[1-9]\d?$/.test(e.asientos)||e.anio&&!/^(19|20)\d{2}$/.test(e.anio)){message('Verifica chasis, año y asientos.',true);return}
+  }
+  state.autorun=true;launch(['sunarp','soat','dni'])
 };
 $('reset').onclick=()=>{stop();$('form').reset();clearCase();$('plate').focus()};
 $('cancel').onclick=stop;
 $('plate').oninput=()=>{if(state.p)clearCase();else message('')};
-$('dni').oninput=()=>{if(state.p)clearCase()};
+$('dni').oninput=()=>{if(state.p&&!state.previous)clearCase()};
 $('exit').onclick=async()=>{
  stop();stopOCR();clearTimeout(toastTime);clearInputs();archive=[];index=null;
  try{await fetch('/exit',{method:'POST',headers:{'X-Josh':session},body:''})}catch{}
@@ -390,7 +395,71 @@ $('exit').onclick=async()=>{
 };
 $('dni').addEventListener('blur',()=>{if(dni($('dni').value))$('dni').classList.add('private')});
 $('dni').addEventListener('focus',()=>$('dni').classList.remove('private'));
-clearCase();method();bridge({action:'hello'});$('plate').focus();
+import {renewalIndex,expired} from './core.mjs';
+let records=new Map();
+const edits={marca:'Marca',modelo:'Modelo',anio:'Año',asientos:'Asientos',serie:'Chasis'};
+function currentRenewal(){
+ const row=expired(records,plate($('plate').value));
+ const end=dateKey(state.data.soat?.vence||'');
+ return !state.amount&&!state.pending.size&&(!end||end<todayPE())&&norm(state.data.soat?.estado||'')!=='VIGENTE'?row:null
+}
+function showRenewal(){
+ const r=currentRenewal();
+ $('renew').hidden=!r||!!state.previous;
+ if(r)$('renew').textContent='Precargar emisión vencida · '+r.fin.split('-').reverse().join('/');
+ $('past').hidden=!state.previous;
+ for(const el of $('past').querySelectorAll('input'))el.disabled=!!state.pending.size||!!state.amount
+}
+function edited(){
+ if(!state.previous)return {};
+ return Object.fromEntries(Object.keys(edits).map(k=>[k,$('old'+k).value.trim().toUpperCase()]))
+}
+function historyDb(write){
+ return new Promise((resolve,reject)=>{
+  const op=indexedDB.open('josh-renovaciones',1);
+  op.onupgradeneeded=()=>op.result.createObjectStore('base');
+  op.onerror=()=>reject(op.error);
+  op.onsuccess=()=>{
+   const db=op.result,t=db.transaction('base',write===undefined?'readonly':'readwrite'),s=t.objectStore('base');
+   const req=write===undefined?s.get('rows'):write===null?s.delete('rows'):s.put(write,'rows');
+   t.oncomplete=()=>{db.close();resolve(req.result)};
+   t.onabort=()=>{db.close();reject(t.error)}
+  }
+ })
+}
+async function setArchive(rows,persist){
+ const next=rows==null?new Map():renewalIndex(rows);
+ if(persist)await historyDb(rows);
+ records=next;
+ $('baseStatus').textContent=records.size?records.size+' placas en este navegador':'Sin base local';
+ if(persist){$('form').reset();clearCase()}
+ showRenewal()
+}
+function configureRenewals(){
+ for(const [k,label] of Object.entries(edits)){
+  const l=make('label',label),input=make('input');input.id='old'+k;input.maxLength=80;l.append(input);$('pastFields').append(l)
+ }
+ $('plate').addEventListener('input',showRenewal);
+ $('renew').onclick=()=>{
+  const r=currentRenewal();if(!r)return;
+  clearCase();state.previous=r;state.p=r.placa;
+  $('previous').textContent=r.nombre+' · Póliza '+r.poliza+' · '+r.inicio+' — '+r.fin;
+  for(const k of Object.keys(edits))$('old'+k).value=r[k];
+  $('vehicleClass').value=r.clase;$('vehicleUse').value=r.uso;
+  if(r.dni&&!$('dni').value)$('dni').value=r.dni;
+  $('details').open=true;showRenewal();message('Revisa los datos anteriores y confirma el DNI del contratante.')
+ };
+ $('baseFile').onchange=async e=>{
+  try{const file=e.target.files[0];if(file)await setArchive(JSON.parse(await file.text()),true)}
+  catch{$('baseStatus').textContent='Archivo inválido o sin espacio. Se conserva la base anterior.'}
+  e.target.value=''
+ };
+ $('removeBase').onclick=async()=>{try{await setArchive(null,true)}catch{$('baseStatus').textContent='Error al borrar la base'}};
+ historyDb().then(rows=>setArchive(rows,false)).catch(()=>{$('baseStatus').textContent='Almacenamiento local no disponible'})
+}
+
+
+clearCase();configureRenewals();method();bridge({action:'hello'});$('plate').focus();
 try{
  const [secret,modelData]=await Promise.all([fetch('/session',{headers:{'X-Josh':'app'}}).then(async r=>{const t=await r.text();if(!r.ok||!(/^[a-f0-9]{32}$/.test(t)))throw Error('Sesión no disponible');return t}),fetch('/modelo.json').then(r=>r.json())]);
  session=secret;model=modelData;
